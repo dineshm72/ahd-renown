@@ -1,0 +1,46 @@
+# Builds the module zip and module.json when a GitHub release is published, attaches them to the release, and
+# registers the release with Foundry's package directory if the FOUNDRY_RELEASE_TOKEN secret is set.
+# Release tags must look like v1.2.3. Set the FOUNDRY_DRY_RUN repository variable to "true" to only validate the
+# Foundry request.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+env:
+  ZIP_NAME: ahd-renown.zip
+  TAG: ${{ github.event.release.tag_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Prepare module.json
+        run: node tools/release.mjs prepare "$TAG"
+
+      - name: Build zip
+        run: zip -r "$ZIP_NAME" module.json scripts styles templates lang README.md CHANGELOG.md LICENSE
+
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" module.json "$ZIP_NAME" --clobber
+
+      - name: Register with Foundry
+        env:
+          FOUNDRY_RELEASE_TOKEN: ${{ secrets.FOUNDRY_RELEASE_TOKEN }}
+          FOUNDRY_DRY_RUN: ${{ vars.FOUNDRY_DRY_RUN }}
+        run: node tools/release.mjs publish "$TAG"

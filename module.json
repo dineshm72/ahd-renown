@@ -1,0 +1,54 @@
+{
+  "id": "ahd-renown",
+  "title": "A House Divided: Renown",
+  "description": "Tracks A House Divided approval changes with the dnd5e Renown system. Adds one-click Renown buttons beneath each approval button in the adventure journals, shows which outcomes have already been applied, and creates a Faction actor for each Approval NPC.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "dinesh",
+      "url": "https://github.com/dineshm72",
+      "discord": "dineshm72"
+    }
+  ],
+  "url": "https://github.com/dineshm72/ahd-renown",
+  "manifest": "https://github.com/dineshm72/ahd-renown/releases/latest/download/module.json",
+  "download": "https://github.com/dineshm72/ahd-renown/releases/download/v0.1.0/ahd-renown.zip",
+  "bugs": "https://github.com/dineshm72/ahd-renown/issues",
+  "readme": "https://github.com/dineshm72/ahd-renown/blob/main/README.md",
+  "changelog": "https://github.com/dineshm72/ahd-renown/blob/main/CHANGELOG.md",
+  "license": "LICENSE",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.371"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.1.0"
+        }
+      }
+    ],
+    "requires": [
+      {
+        "id": "house-divided",
+        "type": "module"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/ahd-renown.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ]
+}

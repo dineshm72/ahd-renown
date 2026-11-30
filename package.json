@@ -1,0 +1,12 @@
+{
+  "name": "ahd-renown",
+  "private": true,
+  "type": "module",
+  "description": "Development scripts for the A House Divided: Renown Foundry VTT module.",
+  "scripts": {
+    "test": "node --test \"tests/unit/**/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,134 @@
+import { onRenderChatMessage } from "./chat.mjs";
+import { AHD_TRACKER_RENDER_HOOK, MODULE_ID } from "./constants.mjs";
+import { ENTRIES } from "./data/entries.mjs";
+import { FACTIONS } from "./data/factions.mjs";
+import { setupFactions } from "./faction-setup.mjs";
+import { onRenderFactionActorSheet, refreshFactionSheets } from "./faction-sheet-status.mjs";
+import { onRenderJournalEntryPageSheet, refreshControls, rerenderOpenJournals } from "./journal-buttons.mjs";
+import { registerQuenchTests } from "./quench.mjs";
+import { applyEntry, entryIndex, getAppliedItems, moveRenown, removeEntry, syncItemNames } from "./renown-service.mjs";
+import { orderPartyRenownLists, sectionZeroRenownItems } from "./renown-list-order.mjs";
+import {
+  autoDetectParty, onRenderSettingsConfig, REBUILD_HOOK, registerSettings, STATE_CHANGED_HOOK
+} from "./settings.mjs";
+import { getParty, getStatus } from "./status.mjs";
+import { onRenderApprovalTracker, rerenderApprovalTracker } from "./tracker-indicator.mjs";
+
+/** dnd5e world setting that enables Faction actors and Renown items. */
+const RENOWN_SETTING_KEY = "dnd5e.renownScore";
+
+/** Application id of core's Game Settings window. */
+const SETTINGS_CONFIG_APP_ID = "settings-config";
+
+Hooks.once("init", () => {
+  registerSettings();
+  registerQuenchTests();
+  makeFactionSheetsResizable();
+  orderPartyRenownLists();
+  sectionZeroRenownItems();
+});
+
+/**
+ * dnd5e's Faction actor sheet is fixed-size; the approval lists this module adds are long, so allow resizing.
+ */
+function makeFactionSheetsResizable() {
+  const FactionActorSheet = globalThis.dnd5e?.applications?.actor?.FactionActorSheet;
+  if ( !FactionActorSheet ) {
+    console.warn(`${MODULE_ID} | dnd5e FactionActorSheet not found; faction sheets stay fixed-size.`);
+    return;
+  }
+  FactionActorSheet.DEFAULT_OPTIONS.window.resizable = true;
+}
+
+Hooks.once("ready", async () => {
+  game.modules.get(MODULE_ID).api = {
+    ENTRIES,
+    FACTIONS,
+    entryIndex,
+    getParty,
+    getStatus,
+    getAppliedItems,
+    applyEntry,
+    removeEntry,
+    moveRenown,
+    setupFactions,
+    syncItemNames
+  };
+  await autoDetectParty();
+  await renameOutdatedItems();
+});
+
+/**
+ * Bring the party's Renown item names up to date with renamed entries. Runs once per load, by the active GM only.
+ * @returns {Promise<void>}
+ */
+async function renameOutdatedItems() {
+  const party = getParty();
+  if ( !party || !game.users.activeGM?.isSelf ) return;
+  try {
+    const renamed = await syncItemNames(party);
+    if ( renamed ) console.info(`${MODULE_ID} | Renamed ${renamed} renown item(s) on "${party.name}" to match updated outcome names.`);
+  } catch(error) {
+    console.error(`${MODULE_ID} | Failed to rename outdated renown items.`, error);
+  }
+}
+
+Hooks.on("renderJournalEntryPageSheet", onRenderJournalEntryPageSheet);
+Hooks.on(AHD_TRACKER_RENDER_HOOK, onRenderApprovalTracker);
+Hooks.on("renderSettingsConfig", onRenderSettingsConfig);
+Hooks.on("renderFactionActorSheet", onRenderFactionActorSheet);
+Hooks.on("renderChatMessageHTML", onRenderChatMessage);
+
+/* -------------------------------------------- */
+/*  State Change Propagation                    */
+/* -------------------------------------------- */
+
+/**
+ * Whether an item change affects the configured party's renown.
+ * @param {Item} item
+ * @returns {boolean}
+ */
+function isPartyRenownItem(item) {
+  return (item.type === "renown") && !!item.parent && (item.parent === getParty());
+}
+
+for ( const hook of ["createItem", "updateItem", "deleteItem"] ) {
+  Hooks.on(hook, item => {
+    if ( isPartyRenownItem(item) ) Hooks.callAll(STATE_CHANGED_HOOK);
+  });
+}
+
+for ( const hook of ["createActor", "deleteActor"] ) {
+  Hooks.on(hook, actor => {
+    if ( actor.type !== "group" ) return;
+    Hooks.callAll(REBUILD_HOOK);
+    if ( hook === "createActor" ) autoDetectParty();
+  });
+}
+
+Hooks.on("updateActor", (actor, changes) => {
+  if ( (actor.type === "group") && ("name" in changes) ) autoDetectParty();
+});
+
+for ( const hook of ["createSetting", "updateSetting"] ) {
+  Hooks.on(hook, setting => {
+    if ( setting.key === RENOWN_SETTING_KEY ) Hooks.callAll(REBUILD_HOOK);
+  });
+}
+
+Hooks.on(STATE_CHANGED_HOOK, () => {
+  refreshControls();
+  refreshFactionSheets();
+  rerenderApprovalTracker();
+});
+
+Hooks.on(REBUILD_HOOK, () => {
+  rerenderOpenJournals();
+  refreshFactionSheets();
+  rerenderApprovalTracker();
+  const config = foundry.applications.instances.get(`${MODULE_ID}-config`);
+  if ( config?.rendered ) config.render();
+  // Refresh only the warning, so unsaved changes in the Game Settings window are not discarded by a re-render.
+  const settingsConfig = foundry.applications.instances.get(SETTINGS_CONFIG_APP_ID);
+  if ( settingsConfig?.rendered ) onRenderSettingsConfig(settingsConfig, settingsConfig.element);
+});

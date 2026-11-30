@@ -1,0 +1,121 @@
+{
+  "AHDRENOWN": {
+    "Settings": {
+      "Config": {
+        "Name": "Party & Factions",
+        "Label": "Configure",
+        "Hint": "Choose the party Group actor, and create the Faction actors needed for the Renown system."
+      },
+      "InjectButtons": {
+        "Name": "Add Renown Buttons to Journals",
+        "Hint": "Add Renown buttons beneath each A House Divided approval button. Visible to Gamemasters only.  Needed for Renown changes to be useful."
+      },
+      "ButtonLayout": {
+        "Name": "Journal Buttons Shown",
+        "Hint": "Choose whether journals show or hide A House Divided's own approval buttons.",
+        "All": "All Buttons",
+        "Combined": "Approval + Renown Only"
+      },
+      "ExclusiveOutline": {
+        "Name": "Outline Mutually Exclusive Outcomes",
+        "Hint": "Whether to visually group mutually exclusive outcomes in Faction actors and in journals.",
+        "None": "None",
+        "Factions": "Faction Descriptions",
+        "FactionsAndJournals": "Faction Descriptions and Journals"
+      },
+      "EnforceExclusive": {
+        "Name": "Enforce Mutually Exclusive Outcomes",
+        "Hint": "Disable the buttons of outcomes that can no longer happen or can't yet happen."
+      },
+      "ChatCards": {
+        "Name": "Renown Chat Cards",
+        "Hint": "Also post a chat message (which links to approval and Group actor) whenever renown is applied or removed.",
+        "Off": "Off",
+        "GM": "Gamemasters Only",
+        "Everyone": "Everyone"
+      }
+    },
+    "Problem": {
+      "Heading": "A House Divided: Renown is inactive:",
+      "WrongSystem": "This module requires the dnd5e system, version 6.1 or later.",
+      "AhdInactive": "The A House Divided module must be enabled.",
+      "RenownDisabled": "The dnd5e Renown rule is disabled. Enable it under Game Settings > Dungeons & Dragons Fifth Edition > Configure Variant Rules > Renown Scores.",
+      "NoParty": "No party actor is selected. Choose one under Party & Factions.",
+      "PartyMissing": "The selected party actor no longer exists. Choose another under Party & Factions."
+    },
+    "Config": {
+      "Title": "A House Divided: Renown",
+      "Save": "Save",
+      "Check": {
+        "Ahd": "A House Divided is enabled",
+        "Renown": "dnd5e Renown rule is enabled",
+        "Party": "Party actor selected",
+        "Factions": "Faction actors created"
+      },
+      "FactionsHint": "Use Create / Update Faction Actors below.",
+      "Party": {
+        "Label": "Party Actor",
+        "None": "None",
+        "Hint": "The Group actor that receives Renown items. Changing it offers to move existing renown to the new party.",
+        "NoGroups": "No Group actors exist in this world. Create one for your party first."
+      },
+      "Factions": {
+        "Label": "Faction Actors",
+        "Button": "Create / Update Faction Actors",
+        "Hint": "Creates a Faction actor for each Approval NPC.  Safe to re-run."
+      },
+      "PartyChange": {
+        "Title": "Move Existing Renown?",
+        "Content": "{previous} has {count} renown item(s) from A House Divided. Move them to {next}? Approval is not changed either way.",
+        "Move": "Move to New Party",
+        "Leave": "Leave on Old Party"
+      }
+    },
+    "Setup": {
+      "RootFolder": "AHD Renown Factions",
+      "ApprovalSources": "Where Approval Changes"
+    },
+    "Button": {
+      "Renown": "Renown Only",
+      "Both": "Approval + Renown",
+      "UndoTooltip": "Remove the most recent application",
+      "AppliedTooltip": "{name}: applied. Click to remove.",
+      "OtherModeTooltip": "{name}: applied with the other button. Click that button to remove it.",
+      "BlockedTooltip": "{name}: unavailable while \"{blocker}\" is applied.",
+      "RequiresTooltip": "{name}: unavailable until {requirement} is finished.",
+      "RepeatableTooltip": "{name}: may be applied more than once."
+    },
+    "Notify": {
+      "Applied": "Renown applied to {party}: {name}",
+      "Removed": "Renown removed from {party}: {name}",
+      "AlreadyApplied": "\"{name}\" is already applied.",
+      "Blocked": "\"{name}\" cannot be applied while \"{blocker}\" is applied.",
+      "Requires": "\"{name}\" cannot be applied until {requirement} is finished.",
+      "Error": "Failed to update renown for \"{name}\". See the console for details.",
+      "Moved": "Moved {count} renown item(s) to {party}.",
+      "SetupComplete": "Faction actors ready: {created} created, {updated} updated.",
+      "SetupFailed": "Faction setup failed. See the console for details."
+    },
+    "Chat": {
+      "Gained": "{party} gained renown",
+      "Removed": "Renown removed from {party}",
+      "WithApproval": "{approval} was changed by the same amount.",
+      "Approval": "A House Divided approval",
+      "OpenTracker": "Open the Approval Tracker",
+      "OpenParty": "Open the party's renown"
+    },
+    "Exclusive": {
+      "Label": "Only one of these"
+    },
+    "Faction": {
+      "Applied": "Applied to the party",
+      "Blocked": "No longer possible: \"{blocker}\" is applied",
+      "Waiting": "Not possible until {requirement} is finished"
+    },
+    "Tracker": {
+      "Renown": "Renown {value} ({tier})",
+      "Mismatch": "Approval ({approval}) and renown ({renown}) differ.",
+      "MismatchSaturated": "Approval ({approval}) and renown ({renown}) differ. Approval is capped at ±10 and renown is not, so this can be expected after reaching a cap."
+    }
+  }
+}

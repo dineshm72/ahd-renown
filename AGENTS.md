@@ -1,0 +1,159 @@
+# A House Divided: Renown — agent notes
+
+## Purpose
+
+A Foundry VTT module that tracks **approval** in *A House Divided* (AHD, Foundry's own premium dnd5e adventure,
+module id `house-divided`) using the dnd5e system's **Renown** feature (Faction actors + Renown items, added in
+dnd5e 6.1).
+
+AHD's built-in Approval Tracker has buttons in its journals that add/subtract approval, but they can be clicked
+repeatedly and nothing records which outcomes were already applied. GMs may end up keeping a separate journal by hand.
+Renown items fix that: each outcome becomes a named item on the party, so the history is visible and each journal
+button can show whether its outcome has been applied.
+
+Upstream feature request: https://github.com/foundryvtt/foundryvtt-premium-content/issues/1903 — the AHD lead
+developer said a big AHD feature update is likely only every 1–2 years, so this module fills the gap until then.
+
+## Requirements
+
+- Foundry VTT v14+, dnd5e 6.1+ (Renown does not exist earlier), AHD module active.
+- The dnd5e `renownScore` world setting (Game Settings > Dungeons & Dragons Fifth Edition > Configure Variant Rules >
+  Renown Scores) must be on. Without it, or without
+  a selected party actor, the module does nothing except show warnings in its settings tab and config menu.
+
+## How AHD approval works (v5.0.2)
+
+- Approval values live in the world setting `house-divided.reputation`: `{ [npcId]: number }`.
+- Journal text contains markers `%APPROVAL%npc,delta[,npc,delta...]%`. A text enricher turns each into
+  `<a class="approval-change" data-<npc>="<delta>">Approval Change: ...</a>`.
+- AHD only attaches click handlers when the journal uses its own sheet; clicking calls
+  `adjust(npc, delta)`, which does `value = clamp(value, -10, 10) + delta` (clamp *before* adding).
+- API: `game.modules.get("house-divided").api.adjustReputation(npc, delta)`; tracker instance at
+  `houseDivided.ui.reputation` (class `HouseDividedReputationTracker`, so render hook
+  `renderHouseDividedReputationTracker`).
+- 12 NPC ids: usk, byscilla, vivesna, kryn, vaxillus, lyranth, vostolas, elscieth, chirneros, saedia, tymnas, sprites.
+  AHD's tracker groups them by realm (with Tymnas under Feyward); this module instead follows AHD's NPC actor
+  folders (see `REALMS.factionOrder` in `scripts/data/factions.mjs`): Ruined, Shadeward, Feyward, Usk first in each;
+  Usk in all three manors and Tymnas in Shadeward and Feyward (he moves during the adventure).
+- Tiers: Despised ≤ -7, Scorned ≤ -4, Unfriendly ≤ -1, Neutral 0, Friendly ≤ 3, Loyal ≤ 6, Devoted ≤ 10.
+- Adventure import preserves document ids, so the journal/page/actor ids in `scripts/data/` are valid in any world.
+
+## How dnd5e Renown works (6.1)
+
+- Renown items (`type: "renown"`) have `system.modifiers: [{ faction: <identifier>, value }]` and belong on the
+  actor *earning* renown — here, the party Group actor. They do not go on the Faction actor.
+- A Faction actor's identifier is `formatIdentifier(name)` (no separate identifier field), so faction actor names
+  must stay fixed (e.g. "The Sprites" → `the-sprites`). Setup restores renamed factions.
+- Factions only register from world actors, not compendiums. The faction sheet lists every actor with renown with it.
+- The registry pools all faction actors sharing an identifier (`sources` set). Usk and Tymnas have one Faction actor
+  per manor folder (flag `realm`), sharing a name, so each shares one renown total.
+- Faction folders use manual sorting; setup sets folder and actor `sort` values from `REALMS` order.
+- Usk is two AHD NPC actors: "Usk (Shattered)" (undead, Ruined Manor) and "Usk" (living butler, Shadeward and
+  Feyward). Every Usk faction lists both as members and links all three butler biographies; `realmPortraits` gives
+  the Ruined Usk the Shattered portrait.
+- Each listed outcome in a generated description is `<li data-ahd-renown-entry="<id>">`. On `renderFactionActorSheet`
+  (and on state changes, in place) we prepend a green check if the party has it (×N for repeats) or a red X if an
+  exclusive outcome blocks it. Nothing is written to the actor. The mark replaces the list bullet (absolutely
+  positioned) so it doesn't affect wrapping; content links in these lists are allowed to wrap between words.
+  Outcomes waiting on a `requires` get a grey lock. Unless `exclusiveOutline` is `none`, each exclusive group with an
+  applied member whose listed items are consecutive is wrapped, at render time, in `<li class="ahd-renown-exclusive-group">
+  <ul>…</ul></li>` (largest groups first, so overlapping smaller ones nest); wrappers are removed and rebuilt on refresh.
+- At init the module sets `dnd5e.applications.actor.FactionActorSheet.DEFAULT_OPTIONS.window.resizable = true`
+  (dnd5e makes faction sheets fixed-size), which applies to every faction sheet in the world. dnd5e's flex chain
+  (`.sheet-body` > `.main-content` > `.tab-body`) grows to its content, so the CSS gives those `min-height: 0` and
+  makes `.tab-body` scroll, scoped to `.dnd5e2.sheet.actor.faction`.
+- Faction actors are created with default ownership (GM only). The generated description is wrapped in a
+  `<section class="secret">`, which dnd5e only shows to owners, so players granted Observer access don't see the
+  biography/journal links. The faction's Members list is not hidden by this.
+- Faction descriptions are generated on every setup run (`logic/faction-description.mjs`): biography link plus a
+  per-manor list of `@UUID[...#anchor]` links to each approval button's section, in story order
+  (`data/story-order.mjs`: per NPC and manor, a list of pages; rooms first, storyline-concluding quests last; the same
+  quest can sit at different points for different NPCs, so there is no single global order). Anchors in `entries.mjs` reproduce
+  Foundry's `JournalEntryPage#toc` slugs (`slugify()` of heading text, quotes removed, 64-char cap, `$n` for repeats).
+  `keepExclusiveGroupsTogether` then moves each cluster of outcomes linked by exclusive groups to its first member's
+  position, searching small clusters' orderings for one where every group is consecutive (e.g. Widowmaker's
+  overlapping "killed" and "response" groups).
+- `system.ranks` exists but dnd5e 6.1 does not display it yet; we store AHD tiers there anyway.
+- The group sheet's Renown tab groups items by faction, factions sorted alphabetically, items by `sort` (manual mode,
+  the default). `renown-list-order.mjs` wraps `ItemListControlsElement.prototype._applySorting` so that, for the
+  party in manual mode, faction sections follow the faction folder order and items follow each NPC's story order.
+  dnd5e drops zero-value modifiers, so +0 items would land in its "Unknown" section; the module also wraps
+  `BaseActorSheet.prototype._prepareRenownContext` to move its own +0 items into their faction's section (creating
+  the section with `Inventory.prepareSections` if the actor has no other renown with that faction).
+
+## Architecture
+
+```
+scripts/
+  main.mjs              Hook wiring and public API (game.modules.get("ahd-renown").api)
+  constants.mjs         Ids, setting keys, flags, CSS classes
+  status.mjs            Environment checks (system, AHD, renown setting, party)
+  settings.mjs          Settings, auto-detect "Party", Game Settings warning
+  config-app.mjs        Party & Factions menu (ApplicationV2); party change move/leave dialog
+  faction-setup.mjs     Idempotent Faction actor + folder creation
+  renown-service.mjs    Apply/remove entries, approval adjustment, move between parties
+  journal-buttons.mjs   Injects controls after AHD approval buttons; refreshes their state
+  tracker-indicator.mjs Adds renown/tier/mismatch to AHD's Approval Tracker
+  faction-sheet-status.mjs  Render-time ✓/✗/lock marks and exclusive-group boxes in managed faction descriptions
+  chat.mjs              Optional chat cards. The party name opens the party sheet's Renown tab (for users who can
+                        observe the party). The approval note is removed at render for players; for GMs its link opens
+                        AHD's tracker (AHD only lets GMs open it)
+  quench.mjs            In-world integration tests (only when Quench is installed)
+  data/entries.mjs      128 approval outcomes (generated + hand-curated; see below)
+  data/factions.mjs     12 faction definitions
+  data/story-order.mjs  Per-NPC, per-manor page order for faction descriptions and the party's Renown tab
+  renown-list-order.mjs Orders the party's Renown tab (wraps dnd5e's item list sorting)
+  logic/                Pure functions with no Foundry globals (unit-testable in Node)
+tests/unit/             node:test unit tests for data/, logic/ and tools/
+tools/                  Developer tools, not part of releases: diff-approvals.mjs (see Entry data), release.mjs
+                        (see Releasing)
+```
+
+- Journal injection is render-time only; AHD documents are never modified.
+- Buttons and the tracker refresh via the `ahd-renown.stateChanged` hook (party renown item changes) and rebuild
+  via `ahd-renown.rebuild` (settings, party, or renown-rule changes).
+- Item flags: `flags.ahd-renown.entryId`, `flags.ahd-renown.withApproval`. Removal reverses approval only if the
+  item was applied with approval. Deleting an item directly from the sheet does not touch approval.
+- Markers are matched to entries in document order by approval values (`EntryIndex.matchMarkers`), so AHD edits
+  that add or remove markers don't misassign entries with identical values.
+- Button order is Approval + Renown, then Renown Only. The `buttonLayout` setting can hide AHD's own button (CSS class
+  on the rendered link) and Renown Only; in that layout the single button stands for the entry however it was applied,
+  and every row gets a caption listing its changes, since AHD's button (which shows them) is hidden.
+- The `exclusiveOutline` setting (`none` / `factions` / `factionsAndJournals`; unrecognized saved values fall back to
+  the default, `factionsAndJournals`, via `getExclusiveOutlineMode`) boxes a group once one member is applied. In journals
+  (`factionsAndJournals` only) the box wraps the group's rendered range (first option's lead-in paragraph to last
+  option's buttons), so it can include unrelated buttons in between; larger groups are wrapped first so smaller ones
+  nest. Rendered DOM only.
+- Item flag `impliedBy` marks items applied automatically through `implies`; removing the cause removes only those.
+- Entry renames keep ids; on load the active GM renames existing party items to match (`syncItemNames`).
+
+## Entry data (`scripts/data/entries.mjs`)
+
+A list of the approval events in the game (display order comes from `data/story-order.mjs`), hand curated to add relationships between them, and otherwise make them usable for this module; `tools/diff-approvals.mjs` can be used with future releases of AHD to see if any approval events have changes, so they can be hand adjusted.  
+
+Each field, and how names and relationships were curated, is described in the doc comment at the top of `entries.mjs`.
+
+## Conventions
+
+- Follow Foundry/dnd5e code style: 2-space indent, `if ( cond )` spacing, JSDoc on functions, `/* ---- */` separators.
+- User-facing strings go in `lang/en.json` under `AHDRENOWN.*`.
+- Keep Foundry-free logic in `scripts/logic/` and `scripts/data/` so it can be unit tested.
+- Keep dev-only material out of what Foundry loads; the module folder is symlinked directly into a Data/modules dir.
+
+## Testing
+
+- Unit: `npm test` (Node ≥ 22, no dependencies; uses `node:test`).
+- Integration: install the Quench module in a **test world**, enable it, open Quench from the scene controls, and run
+  "A House Divided: Renown (integration)". Tests create temporary group actors and restore AHD approval afterwards,
+  but faction setup creates real Faction actors.
+- When driving Quench from a script, open its results window (`quench.app.render({force: true})`) before
+  `quench.runBatches(...)`, or its reporter throws.
+
+## Releasing
+
+Publishing a GitHub release tagged `vX.Y.Z` runs `.github/workflows/release.yml`: unit tests, then `tools/release.mjs
+prepare` stamps the version, manifest and download URLs into module.json, the zip is built from module.json, scripts,
+styles, templates, lang, README.md, CHANGELOG.md and LICENSE (files at the zip root), and both are attached to the
+release. If the `FOUNDRY_RELEASE_TOKEN` secret exists, `tools/release.mjs publish` registers the version with Foundry's
+Package Release API (repository variable `FOUNDRY_DRY_RUN=true` only validates). Update `version` in module.json and
+CHANGELOG.md in the commit being released, so the repository matches the release.
