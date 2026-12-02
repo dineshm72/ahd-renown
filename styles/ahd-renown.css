@@ -1,5 +1,7 @@
-/* Journal controls injected beneath AHD approval buttons; styled to match AHD's approval button. */
-.ahd-renown-controls {
+/* Journal controls injected beneath AHD approval buttons and milestone paragraphs; styled to match AHD's approval
+   button. */
+.ahd-renown-controls,
+.ahd-renown-milestone-controls {
   --ahd-renown-applied: #2e9e4f;
   --ahd-renown-blocked: #c4242f;
   display: flex;
@@ -7,7 +9,8 @@
   margin-top: 0.25rem;
 }
 
-.ahd-renown-controls button {
+.ahd-renown-controls button,
+.ahd-renown-milestone-controls button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -23,7 +26,8 @@
   border-radius: 3px;
 }
 
-.ahd-renown-controls .ahd-renown-caption {
+.ahd-renown-controls .ahd-renown-caption,
+.ahd-renown-milestone-controls .ahd-renown-caption {
   display: flex;
   flex: 0 0 40%;
   flex-direction: column;
@@ -40,7 +44,8 @@
   opacity: 0.8;
 }
 
-.ahd-renown-controls button.ahd-renown-button {
+.ahd-renown-controls button.ahd-renown-button,
+.ahd-renown-milestone-controls button.ahd-renown-button {
   flex: 1;
 }
 
@@ -48,17 +53,71 @@
   flex: 0 0 2.25rem;
 }
 
-.ahd-renown-controls button i {
+.ahd-renown-controls button i,
+.ahd-renown-milestone-controls button i {
   margin: 0;
 }
 
-.ahd-renown-controls button:disabled {
+.ahd-renown-controls button:disabled,
+.ahd-renown-milestone-controls button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-.ahd-renown-controls button .state:empty {
+.ahd-renown-controls button .state:empty,
+.ahd-renown-milestone-controls button .state:empty {
   display: none;
+}
+
+/* The compact milestone button at the end of each item in AHD's milestone list. */
+.ahd-renown-milestone-controls.inline {
+  display: inline-flex;
+  margin: 0 0 0 0.375rem;
+  vertical-align: middle;
+}
+
+.ahd-renown-milestone-controls.inline button {
+  min-height: 1.5rem;
+  padding: 0 0.375rem;
+  font-size: var(--font-size-12, 0.75rem);
+}
+
+/* Earned / no-longer-possible mark at the start of each item in AHD's milestone list. */
+.ahd-renown-milestone-status:empty {
+  display: none;
+}
+
+.ahd-renown-milestone-status {
+  margin-right: 0.25rem;
+  font-weight: bold;
+}
+
+.ahd-renown-milestone-status.applied,
+.ahd-renown-milestone-status.applied i {
+  color: #2e9e4f;
+}
+
+.ahd-renown-milestone-status.blocked,
+.ahd-renown-milestone-status.blocked i {
+  color: #c4242f;
+}
+
+/* The party's milestone progress beneath AHD's level table, and the table rows it highlights. */
+.ahd-renown-milestone-progress {
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--color-border-light-secondary, rgba(0, 0, 0, 0.35));
+  border-radius: 4px;
+  background: rgba(46, 158, 79, 0.08);
+}
+
+tr.ahd-renown-level-reached td {
+  background: rgba(46, 158, 79, 0.15);
+}
+
+tr.ahd-renown-level-next td {
+  font-weight: bold;
+  box-shadow: inset 0 -2px 0 rgba(46, 158, 79, 0.6);
 }
 
 /* AHD's own approval button, hidden when only the Approval + Renown button is shown. AHD's journal styles set its
@@ -98,11 +157,13 @@ a.approval-change.ahd-renown-hidden {
   opacity: 0.85;
 }
 
-.ahd-renown-controls button.applied .state {
+.ahd-renown-controls button.applied .state,
+.ahd-renown-milestone-controls button.applied .state {
   color: var(--ahd-renown-applied);
 }
 
-.ahd-renown-controls button.blocked .state {
+.ahd-renown-controls button.blocked .state,
+.ahd-renown-milestone-controls button.blocked .state {
   color: var(--ahd-renown-blocked);
 }
 
@@ -315,6 +376,16 @@ li[data-ahd-renown-entry] .ahd-renown-entry-count {
 .ahd-renown-card .heading a.ahd-renown-open-party {
   text-decoration: underline;
   cursor: pointer;
+}
+
+.ahd-renown-card .progress {
+  opacity: 0.85;
+}
+
+.ahd-renown-card .level-up {
+  margin-top: 0.25rem;
+  font-weight: bold;
+  color: var(--ahd-renown-applied);
 }
 
 .ahd-renown-card .note {

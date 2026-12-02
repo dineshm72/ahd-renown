@@ -13,7 +13,9 @@ describe("SETTING_DEFAULTS", () => {
       [SETTINGS.buttonLayout]: BUTTON_LAYOUTS.all,
       [SETTINGS.exclusiveOutline]: EXCLUSIVE_OUTLINE_MODES.factionsAndJournals,
       [SETTINGS.enforceExclusive]: true,
-      [SETTINGS.chatCards]: CHAT_CARD_MODES.everyone
+      [SETTINGS.chatCards]: CHAT_CARD_MODES.everyone,
+      [SETTINGS.milestoneTracking]: true,
+      [SETTINGS.milestoneChatCards]: true
     });
   });
 

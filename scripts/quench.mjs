@@ -1,10 +1,29 @@
 import { AHD_MODULE_ID, AHD_REPUTATION_SETTING, FLAGS, MODULE_ID, SETTING_DEFAULTS, SETTINGS } from "./constants.mjs";
 import { FACTIONS } from "./data/factions.mjs";
+import { LEVEL_TABLE_SECTION } from "./data/milestones.mjs";
 import { findFactionActor, setupFactions } from "./faction-setup.mjs";
 import {
   applyEntry, entryIndex, getAppliedItems, getBlockingEntry, getUnmetRequirements, moveRenown, removeEntry
 } from "./renown-service.mjs";
+import {
+  getMilestoneProgress, getMilestoneState, milestoneIndex, moveMilestones, setMilestoneMarked
+} from "./milestone-service.mjs";
 import { isAhdActive, isRenownEnabled } from "./status.mjs";
+
+/** Milestones used by the integration tests. */
+const TEST_MILESTONE_IDS = Object.freeze({
+  manualOnly: "gallery-mirror",
+  linked: "watery-impasse",
+  sylvariaRoute: "my-brothers-killer",
+  krynRoute: "sororicide",
+  elsciethOrSylvaria: "elscieth-or-sylvaria"
+});
+
+/** Outcomes used by the milestone integration tests. */
+const TEST_MILESTONE_ENTRY_IDS = Object.freeze({
+  wateryImpasse: "watery-impasse-convince-herniva-to-help-stucky",
+  abandonRedemption: "chirneros-love-abandon-redemption"
+});
 
 /** Entries used by the integration tests; chosen because they are mutually exclusive and affect one NPC each. */
 const TEST_ENTRY_IDS = Object.freeze({
@@ -63,6 +82,7 @@ function registerBatch(context) {
     for ( const party of [testParty, otherParty] ) {
       const ids = party?.itemTypes.renown.map(item => item.id) ?? [];
       if ( ids.length ) await party.deleteEmbeddedDocuments("Item", ids);
+      if ( party?.getFlag(MODULE_ID, FLAGS.milestones) ) await party.unsetFlag(MODULE_ID, FLAGS.milestones);
     }
     if ( originalApproval ) await game.settings.set(AHD_MODULE_ID, AHD_REPUTATION_SETTING, originalApproval);
   });
@@ -233,6 +253,74 @@ function registerBatch(context) {
       assert.strictEqual(moved, 1);
       assert.isFalse(getAppliedItems(testParty).has(entry.id));
       assert.isTrue(getAppliedItems(otherParty).has(entry.id));
+    });
+
+    it("moves manually marked milestones to another party", async () => {
+      const milestone = milestoneIndex.get(TEST_MILESTONE_IDS.manualOnly);
+      await setMilestoneMarked(milestone, true, { party: testParty });
+      assert.strictEqual(await moveMilestones(testParty, otherParty), 1);
+      assert.isFalse(getMilestoneState(testParty).manualIds.has(milestone.id));
+      assert.isTrue(getMilestoneState(otherParty).manualIds.has(milestone.id));
+    });
+  });
+
+  describe("Milestones", () => {
+    /**
+     * @param {string} milestoneId
+     * @param {Actor} party
+     * @returns {object}  Result of MilestoneIndex#status.
+     */
+    const statusOf = (milestoneId, party) => milestoneIndex.status(milestoneIndex.get(milestoneId), getMilestoneState(party));
+
+    it("marks and unmarks a milestone manually, counting it toward progress", async () => {
+      const milestone = milestoneIndex.get(TEST_MILESTONE_IDS.manualOnly);
+      assert.strictEqual(getMilestoneProgress(getMilestoneState(testParty)).points, 0);
+      assert.isTrue(await setMilestoneMarked(milestone, true, { party: testParty }));
+      assert.isTrue(statusOf(milestone.id, testParty).completed);
+      assert.strictEqual(getMilestoneProgress(getMilestoneState(testParty)).points, 1);
+      assert.isTrue(await setMilestoneMarked(milestone, false, { party: testParty }));
+      assert.isFalse(statusOf(milestone.id, testParty).completed);
+    });
+
+    it("is earned by applying a linked outcome and lost when it is removed, unless marked manually", async () => {
+      const entry = entryIndex.get(TEST_MILESTONE_ENTRY_IDS.wateryImpasse);
+      await applyEntry(entry, { party: testParty });
+      assert.isTrue(statusOf(TEST_MILESTONE_IDS.linked, testParty).completed);
+      await setMilestoneMarked(milestoneIndex.get(TEST_MILESTONE_IDS.linked), true, { party: testParty });
+      await removeEntry(entry, { party: testParty });
+      assert.isTrue(statusOf(TEST_MILESTONE_IDS.linked, testParty).completed, "the manual mark keeps it");
+      await setMilestoneMarked(milestoneIndex.get(TEST_MILESTONE_IDS.linked), false, { party: testParty });
+      assert.isFalse(statusOf(TEST_MILESTONE_IDS.linked, testParty).completed);
+    });
+
+    it("is no longer possible once a milestone it excludes is earned", async () => {
+      await setMilestoneMarked(milestoneIndex.get(TEST_MILESTONE_IDS.sylvariaRoute), true, { party: testParty });
+      assert.strictEqual(statusOf(TEST_MILESTONE_IDS.krynRoute, testParty).blocker?.milestone?.id, TEST_MILESTONE_IDS.sylvariaRoute);
+    });
+
+    it("is no longer possible once every outcome that earns it is prevented", async () => {
+      const abandon = entryIndex.get(TEST_MILESTONE_ENTRY_IDS.abandonRedemption);
+      await applyEntry(abandon, { party: testParty });
+      assert.strictEqual(statusOf(TEST_MILESTONE_IDS.elsciethOrSylvaria, testParty).blocker?.entry?.id, abandon.id);
+    });
+
+    it("whispers a milestone chat card to Gamemasters when enabled", async () => {
+      const original = game.settings.get(MODULE_ID, SETTINGS.milestoneChatCards);
+      await game.settings.set(MODULE_ID, SETTINGS.milestoneChatCards, true);
+      const existing = new Set(game.messages.keys());
+      try {
+        await setMilestoneMarked(milestoneIndex.get(TEST_MILESTONE_IDS.manualOnly), true, { party: testParty });
+        const created = game.messages.filter(message => !existing.has(message.id));
+        assert.lengthOf(created, 1);
+        assert.include(created[0].content, "milestone");
+        assert.include(created[0].content, `data-hash="${LEVEL_TABLE_SECTION}"`);
+        assert.isNotEmpty(created[0].whisper);
+        assert.isTrue(created[0].whisper.every(userId => game.users.get(userId)?.isGM));
+      } finally {
+        const created = game.messages.filter(message => !existing.has(message.id)).map(message => message.id);
+        if ( created.length ) await ChatMessage.implementation.deleteDocuments(created);
+        await game.settings.set(MODULE_ID, SETTINGS.milestoneChatCards, original);
+      }
     });
   });
 }

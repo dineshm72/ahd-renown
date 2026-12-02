@@ -1,5 +1,6 @@
 import { MODULE_ID, SETTINGS } from "./constants.mjs";
 import { countFactionActors, setupFactions } from "./faction-setup.mjs";
+import { getManualMilestoneIds, moveMilestones } from "./milestone-service.mjs";
 import { getAppliedItems, moveRenown } from "./renown-service.mjs";
 import { getStatus, isAhdActive, isRenownEnabled, PROBLEMS } from "./status.mjs";
 
@@ -85,13 +86,18 @@ export class RenownConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const previous = game.actors.get(previousId);
     const next = game.actors.get(nextId);
     const appliedCount = Array.from(getAppliedItems(previous).values()).reduce((sum, items) => sum + items.length, 0);
+    const milestoneCount = getManualMilestoneIds(previous).size;
 
-    if ( previous && next && appliedCount ) {
+    if ( previous && next && (appliedCount || milestoneCount) ) {
+      const { escapeHTML } = foundry.utils;
+      const milestoneNote = milestoneCount
+        ? `<p>${escapeHTML(game.i18n.format("AHDRENOWN.Config.PartyChange.Milestones", { count: milestoneCount }))}</p>`
+        : "";
       const choice = await DialogV2.wait({
         window: { title: "AHDRENOWN.Config.PartyChange.Title" },
-        content: `<p>${foundry.utils.escapeHTML(game.i18n.format("AHDRENOWN.Config.PartyChange.Content", {
+        content: `<p>${escapeHTML(game.i18n.format("AHDRENOWN.Config.PartyChange.Content", {
           count: appliedCount, previous: previous.name, next: next.name
-        }))}</p>`,
+        }))}</p>${milestoneNote}`,
         buttons: [
           { action: PARTY_CHANGE_ACTIONS.move, label: "AHDRENOWN.Config.PartyChange.Move", icon: "fa-solid fa-right-left", default: true },
           { action: PARTY_CHANGE_ACTIONS.leave, label: "AHDRENOWN.Config.PartyChange.Leave", icon: "fa-solid fa-xmark" }
@@ -100,6 +106,7 @@ export class RenownConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       if ( !choice ) return;
       if ( choice === PARTY_CHANGE_ACTIONS.move ) {
         const moved = await moveRenown(previous, next);
+        await moveMilestones(previous, next);
         ui.notifications.info(game.i18n.format("AHDRENOWN.Notify.Moved", { count: moved, party: next.name }));
       }
     }

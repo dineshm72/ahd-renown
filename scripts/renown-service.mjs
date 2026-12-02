@@ -3,6 +3,7 @@ import { ENTRIES } from "./data/entries.mjs";
 import { FACTIONS_BY_KEY } from "./data/factions.mjs";
 import { EntryIndex, sourceTitles, toRenownModifiers } from "./logic/entry-index.mjs";
 import { postRenownCard } from "./chat.mjs";
+import { announceMilestoneChanges, getCompletedMilestoneIds } from "./milestone-service.mjs";
 
 /** Shared lookup over all renown entries. */
 export const entryIndex = new EntryIndex(ENTRIES);
@@ -174,10 +175,12 @@ export async function applyEntry(entry, { party, withApproval=false, impliedBy=n
       }));
       return;
     }
+    const milestonesBefore = getCompletedMilestoneIds(party);
     const [item] = await party.createEmbeddedDocuments("Item", [buildRenownItemData(entry, withApproval, impliedBy)]);
     if ( withApproval ) await adjustApproval(entry.approval, 1);
     ui.notifications.info(game.i18n.format("AHDRENOWN.Notify.Applied", { name: entry.name, party: party.name }));
     await postRenownCard(entry, { party, removed: false, withApproval });
+    await announceMilestoneChanges(party, milestonesBefore);
     for ( const implied of entryIndex.impliedBy(entry) ) {
       if ( !getAppliedItems(party).has(implied.id) ) {
         await applyEntry(implied, { party, withApproval, impliedBy: entry.id });
@@ -203,10 +206,12 @@ export async function removeEntry(entry, { party }) {
     const item = getAppliedItems(party).get(entry.id)?.at(-1);
     if ( !item ) return false;
     const withApproval = item.getFlag(MODULE_ID, FLAGS.withApproval) === true;
+    const milestonesBefore = getCompletedMilestoneIds(party);
     await item.delete();
     if ( withApproval ) await adjustApproval(entry.approval, -1);
     ui.notifications.info(game.i18n.format("AHDRENOWN.Notify.Removed", { name: entry.name, party: party.name }));
     await postRenownCard(entry, { party, removed: true, withApproval });
+    await announceMilestoneChanges(party, milestonesBefore);
     return true;
   });
   if ( removed !== true ) return false;

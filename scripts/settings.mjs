@@ -112,6 +112,25 @@ export function registerSettings() {
     },
     default: SETTING_DEFAULTS[SETTINGS.chatCards]
   });
+
+  game.settings.register(MODULE_ID, SETTINGS.milestoneTracking, {
+    name: "AHDRENOWN.Settings.MilestoneTracking.Name",
+    hint: "AHDRENOWN.Settings.MilestoneTracking.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: SETTING_DEFAULTS[SETTINGS.milestoneTracking],
+    onChange: () => Hooks.callAll(REBUILD_HOOK)
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.milestoneChatCards, {
+    name: "AHDRENOWN.Settings.MilestoneChatCards.Name",
+    hint: "AHDRENOWN.Settings.MilestoneChatCards.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: SETTING_DEFAULTS[SETTINGS.milestoneChatCards]
+  });
 }
 
 /* -------------------------------------------- */

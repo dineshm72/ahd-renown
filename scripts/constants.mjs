@@ -26,6 +26,8 @@ export const SETTINGS = Object.freeze({
   exclusiveOutline: "exclusiveOutline",
   enforceExclusive: "enforceExclusive",
   chatCards: "chatCards",
+  milestoneTracking: "milestoneTracking",
+  milestoneChatCards: "milestoneChatCards",
   configMenu: "configMenu"
 });
 
@@ -56,7 +58,9 @@ export const SETTING_DEFAULTS = Object.freeze({
   [SETTINGS.buttonLayout]: BUTTON_LAYOUTS.all,
   [SETTINGS.exclusiveOutline]: EXCLUSIVE_OUTLINE_MODES.factionsAndJournals,
   [SETTINGS.enforceExclusive]: true,
-  [SETTINGS.chatCards]: CHAT_CARD_MODES.everyone
+  [SETTINGS.chatCards]: CHAT_CARD_MODES.everyone,
+  [SETTINGS.milestoneTracking]: true,
+  [SETTINGS.milestoneChatCards]: true
 });
 
 /**
@@ -69,6 +73,7 @@ export const FLAGS = Object.freeze({
   entryId: "entryId",
   withApproval: "withApproval",
   impliedBy: "impliedBy",
+  milestones: "milestones",
   factionKey: "factionKey",
   realm: "realm",
   folderKey: "folderKey",
@@ -106,8 +111,20 @@ export const CSS = Object.freeze({
   settingsWarning: "ahd-renown-settings-warning",
   chatCard: "ahd-renown-card",
   chatChanges: "ahd-renown-card-changes",
-  chatApprovalNote: "note"
+  chatApprovalNote: "note",
+  chatMilestone: "milestone",
+  chatProgress: "progress",
+  chatLevelUp: "level-up",
+  milestoneControls: "ahd-renown-milestone-controls",
+  milestoneInline: "inline",
+  milestoneStatus: "ahd-renown-milestone-status",
+  milestoneProgress: "ahd-renown-milestone-progress",
+  levelReached: "ahd-renown-level-reached",
+  levelNext: "ahd-renown-level-next"
 });
+
+/** Attribute marking an item of AHD's milestone list with the milestone's id. */
+export const MILESTONE_ATTRIBUTE = "data-ahd-renown-milestone";
 
 /** Button modes: apply renown only, or apply AHD approval and renown together. */
 export const APPLY_MODES = Object.freeze({

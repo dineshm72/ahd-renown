@@ -1,7 +1,12 @@
 import { onRenderChatMessage } from "./chat.mjs";
-import { AHD_TRACKER_RENDER_HOOK, MODULE_ID } from "./constants.mjs";
+import { AHD_TRACKER_RENDER_HOOK, FLAGS, MODULE_ID } from "./constants.mjs";
 import { ENTRIES } from "./data/entries.mjs";
 import { FACTIONS } from "./data/factions.mjs";
+import { MILESTONES } from "./data/milestones.mjs";
+import { onRenderMilestonePage, refreshMilestones } from "./milestone-journal.mjs";
+import {
+  getMilestoneProgress, getMilestoneState, milestoneIndex, moveMilestones, setMilestoneMarked
+} from "./milestone-service.mjs";
 import { setupFactions } from "./faction-setup.mjs";
 import { onRenderFactionActorSheet, refreshFactionSheets } from "./faction-sheet-status.mjs";
 import { onRenderJournalEntryPageSheet, refreshControls, rerenderOpenJournals } from "./journal-buttons.mjs";
@@ -52,7 +57,13 @@ Hooks.once("ready", async () => {
     removeEntry,
     moveRenown,
     setupFactions,
-    syncItemNames
+    syncItemNames,
+    MILESTONES,
+    milestoneIndex,
+    getMilestoneState,
+    getMilestoneProgress,
+    setMilestoneMarked,
+    moveMilestones
   };
   await autoDetectParty();
   await renameOutdatedItems();
@@ -74,6 +85,7 @@ async function renameOutdatedItems() {
 }
 
 Hooks.on("renderJournalEntryPageSheet", onRenderJournalEntryPageSheet);
+Hooks.on("renderJournalEntryPageSheet", onRenderMilestonePage);
 Hooks.on(AHD_TRACKER_RENDER_HOOK, onRenderApprovalTracker);
 Hooks.on("renderSettingsConfig", onRenderSettingsConfig);
 Hooks.on("renderFactionActorSheet", onRenderFactionActorSheet);
@@ -108,6 +120,8 @@ for ( const hook of ["createActor", "deleteActor"] ) {
 
 Hooks.on("updateActor", (actor, changes) => {
   if ( (actor.type === "group") && ("name" in changes) ) autoDetectParty();
+  const milestonesChanged = foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.${FLAGS.milestones}`);
+  if ( milestonesChanged && (actor === getParty()) ) Hooks.callAll(STATE_CHANGED_HOOK);
 });
 
 for ( const hook of ["createSetting", "updateSetting"] ) {
@@ -118,6 +132,7 @@ for ( const hook of ["createSetting", "updateSetting"] ) {
 
 Hooks.on(STATE_CHANGED_HOOK, () => {
   refreshControls();
+  refreshMilestones();
   refreshFactionSheets();
   rerenderApprovalTracker();
 });
