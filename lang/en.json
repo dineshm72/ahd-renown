@@ -33,6 +33,14 @@
         "Off": "Off",
         "GM": "Gamemasters Only",
         "Everyone": "Everyone"
+      },
+      "MilestoneTracking": {
+        "Name": "Track Milestones in Journals",
+        "Hint": "Show which milestones the party has earned on the Milestones and Advancement page, and inject clickable milestone buttons into journals where they award milestone points. Visible to Gamemasters only."
+      },
+      "MilestoneChatCards": {
+        "Name": "Milestone Chat Cards",
+        "Hint": "Also whisper a chat message to Gamemasters whenever the party earns or loses a milestone."
       }
     },
     "Problem": {
@@ -67,6 +75,7 @@
       "PartyChange": {
         "Title": "Move Existing Renown?",
         "Content": "{previous} has {count} renown item(s) from A House Divided. Move them to {next}? Approval is not changed either way.",
+        "Milestones": "{count} manually marked milestone(s) will move with them.",
         "Move": "Move to New Party",
         "Leave": "Leave on Old Party"
       }
@@ -94,7 +103,10 @@
       "Error": "Failed to update renown for \"{name}\". See the console for details.",
       "Moved": "Moved {count} renown item(s) to {party}.",
       "SetupComplete": "Faction actors ready: {created} created, {updated} updated.",
-      "SetupFailed": "Faction setup failed. See the console for details."
+      "SetupFailed": "Faction setup failed. See the console for details.",
+      "MilestoneEarned": "{party} earned Milestone {number}: {name}",
+      "MilestoneRemoved": "{party} no longer has Milestone {number}: {name}",
+      "MilestoneError": "Failed to update Milestone {number}. See the console for details."
     },
     "Chat": {
       "Gained": "{party} gained renown",
@@ -102,7 +114,26 @@
       "WithApproval": "{approval} was changed by the same amount.",
       "Approval": "A House Divided approval",
       "OpenTracker": "Open the Approval Tracker",
-      "OpenParty": "Open the party's renown"
+      "OpenParty": "Open the party's renown",
+      "MilestoneEarned": "{party} earned a milestone",
+      "MilestoneRemoved": "Milestone removed from {party}",
+      "LevelReached": "The party has earned enough milestones to advance to level {level}."
+    },
+    "Milestone": {
+      "Label": "Milestone {number}: {name}",
+      "Button": "Milestone",
+      "Points": "{points} milestone point(s), level {level}.",
+      "Next": "{remaining} more for level {level}.",
+      "MaxLevel": "No more levels to reach.",
+      "Remaining": "{remaining} of {total} milestones are still available.",
+      "ProgressHeading": "{party}:",
+      "EarnedThrough": "Earned through {outcome}.",
+      "Marked": "Marked as earned.",
+      "NotEarned": "Not earned yet.",
+      "Blocked": "No longer possible: {blocker}.",
+      "ClickToMark": "Click to mark it as earned.",
+      "ClickToUnmark": "Click to unmark it.",
+      "RemoveOutcomeToUnmark": "To unmark it, remove its outcome in {source}."
     },
     "Exclusive": {
       "Label": "Only one of these"

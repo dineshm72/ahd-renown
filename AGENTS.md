@@ -99,7 +99,10 @@ scripts/
                         observe the party). The approval note is removed at render for players; for GMs its link opens
                         AHD's tracker (AHD only lets GMs open it)
   quench.mjs            In-world integration tests (only when Quench is installed)
+  milestone-service.mjs Milestone state (manual marks + linked outcomes), marking, announcements, moving marks
+  milestone-journal.mjs Milestone marks/buttons/progress on AHD's Milestones page; buttons after award paragraphs
   data/entries.mjs      128 approval outcomes (generated + hand-curated; see below)
+  data/milestones.mjs   AHD's 30 milestones, award paragraph locations, linked outcomes, and the level table
   data/factions.mjs     12 faction definitions
   data/story-order.mjs  Per-NPC, per-manor page order for faction descriptions and the party's Renown tab
   renown-list-order.mjs Orders the party's Renown tab (wraps dnd5e's item list sorting)
@@ -110,7 +113,7 @@ tools/                  Developer tools, not part of releases: diff-approvals.mj
 ```
 
 - Journal injection is render-time only; AHD documents are never modified.
-- Buttons and the tracker refresh via the `ahd-renown.stateChanged` hook (party renown item changes) and rebuild
+- Buttons and the tracker refresh via the `ahd-renown.stateChanged` hook (party renown item or milestone mark changes) and rebuild
   via `ahd-renown.rebuild` (settings, party, or renown-rule changes).
 - Item flags: `flags.ahd-renown.entryId`, `flags.ahd-renown.withApproval`. Removal reverses approval only if the
   item was applied with approval. Deleting an item directly from the sheet does not touch approval.
@@ -126,6 +129,22 @@ tools/                  Developer tools, not part of releases: diff-approvals.mj
   nest. Rendered DOM only.
 - Item flag `impliedBy` marks items applied automatically through `implies`; removing the cause removes only those.
 - Entry renames keep ids; on load the active GM renames existing party items to match (`syncItemNames`).
+
+## Milestones
+
+- AHD awards milestone points on the Getting Started journal's Milestones and Advancement page (30 numbered list
+  items, level table: 5 → 10 at 3/7/12/18/25 points) and in 34 paragraphs linking to that page, all
+  `<p class="important">` except R13's (milestones 17, 19, 20 have two quest pages; 15 is on Desperate Escape and R13,
+  16 on R38).
+- A milestone is complete if any outcome in its `completedBy` is applied, or it is manually marked
+  (`flags.ahd-renown.milestones` on the party: array of milestone ids). Completion is derived, never stored, so
+  removing an outcome unmarks its milestone; a manual mark stays until unmarked. Marks move with the party.
+- It is no longer possible (red X) when a milestone it `excludes` is complete, or when `onlyThroughOutcomes` is set and
+  every `completedBy` outcome is blocked. Both only apply while `enforceExclusive` is on.
+- AHD reuses page ids across manor journals (e.g. R13/S14 Dining Hall), so milestone locations match journal + page.
+- Award paragraphs are found at render time by their link to the Milestones page and matched by position on the page.
+- `applyEntry`/`removeEntry` and `setMilestoneMarked` compare completed milestones before and after, then notify and
+  post a chat card (whispered to GMs, `milestoneChatCards` setting) for each change, noting a level reached.
 
 ## Entry data (`scripts/data/entries.mjs`)
 

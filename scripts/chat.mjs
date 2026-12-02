@@ -1,5 +1,6 @@
 import { CHAT_CARD_MODES, CSS, MODULE_ID, SETTINGS } from "./constants.mjs";
 import { FACTIONS_BY_KEY } from "./data/factions.mjs";
+import { LEVEL_TABLE_SECTION, MILESTONE_PAGE_UUID } from "./data/milestones.mjs";
 
 /** Tab group and tab id of dnd5e's Renown tab on actor sheets. */
 const SHEET_TAB_GROUP = "primary";
@@ -45,6 +46,77 @@ export async function postRenownCard(entry, { party, removed, withApproval }) {
     whisper,
     speaker: ChatMessage.implementation.getSpeaker({ actor: party })
   });
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Post a chat card, whispered to Gamemasters, announcing that a milestone was earned or is no longer earned, if
+ * milestone chat cards are enabled. The milestone links to its section of AHD's Milestones and Advancement page.
+ * @param {object} milestone
+ * @param {object} options
+ * @param {Actor} options.party
+ * @param {boolean} options.removed               Whether the milestone is no longer earned.
+ * @param {{points: number, level: number, next: ({level: number, remaining: number}|null)}} options.progress
+ *   The party's progress after the change.
+ * @param {number|null} [options.levelReached]    The level this milestone brought the party to, if any.
+ * @returns {Promise<ChatMessage|void>}
+ */
+export async function postMilestoneCard(milestone, { party, removed, progress, levelReached=null }) {
+  if ( !game.settings.get(MODULE_ID, SETTINGS.milestoneChatCards) ) return;
+  const { escapeHTML } = foundry.utils;
+  const headingKey = removed ? "AHDRENOWN.Chat.MilestoneRemoved" : "AHDRENOWN.Chat.MilestoneEarned";
+  const icon = removed ? "fa-solid fa-rotate-left" : "fa-solid fa-flag-checkered";
+  const partyLink = `<a class="${CSS.partyLink}" data-uuid="${escapeHTML(party.uuid)}">${escapeHTML(party.name)}</a>`;
+  const label = game.i18n.format("AHDRENOWN.Milestone.Label", { number: milestone.number, name: milestone.name });
+  const { enrichHTML } = foundry.applications.ux.TextEditor.implementation;
+  const milestoneLink = await enrichHTML(`@UUID[${MILESTONE_PAGE_UUID}#${milestone.section}]{${label}}`);
+  const pointsText = escapeHTML(game.i18n.format("AHDRENOWN.Milestone.Points", {
+    points: progress.points, level: progress.level
+  }));
+  const nextLevelText = progress.next
+    ? await enrichHTML(`@UUID[${MILESTONE_PAGE_UUID}#${LEVEL_TABLE_SECTION}]{${formatNextLevel(progress.next)}}`)
+    : escapeHTML(formatNextLevel(null));
+  const levelUp = levelReached
+    ? `<p class="${CSS.chatLevelUp}">${escapeHTML(game.i18n.format("AHDRENOWN.Chat.LevelReached", { level: levelReached }))}</p>`
+    : "";
+  const content = `
+    <div class="${CSS.chatCard} ${CSS.chatMilestone}${removed ? " removed" : ""}">
+      <p class="heading"><i class="${icon}" inert></i> ${game.i18n.format(headingKey, { party: partyLink })}</p>
+      <p class="entry">${milestoneLink}</p>
+      <p class="${CSS.chatProgress}">${pointsText} ${nextLevelText}</p>
+      ${levelUp}
+    </div>`;
+  return ChatMessage.implementation.create({
+    content,
+    whisper: game.users.filter(user => user.isGM).map(user => user.id),
+    speaker: ChatMessage.implementation.getSpeaker({ actor: party })
+  });
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Describe milestone progress, e.g. "9 milestone points (level 7). 3 more for level 8."
+ * @param {{points: number, level: number, next: ({level: number, remaining: number}|null)}} progress
+ * @returns {string}
+ */
+export function formatProgress({ points, level, next }) {
+  const current = game.i18n.format("AHDRENOWN.Milestone.Points", { points, level });
+  return `${current} ${formatNextLevel(next)}`;
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Describe the points still needed for the next level, e.g. "3 more for level 8.", or that no levels remain.
+ * @param {{level: number, remaining: number}|null} next
+ * @returns {string}
+ */
+function formatNextLevel(next) {
+  return next
+    ? game.i18n.format("AHDRENOWN.Milestone.Next", { remaining: next.remaining, level: next.level })
+    : game.i18n.localize("AHDRENOWN.Milestone.MaxLevel");
 }
 
 /* -------------------------------------------- */
