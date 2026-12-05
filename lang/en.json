@@ -78,6 +78,11 @@
         "Milestones": "{count} manually marked milestone(s) will move with them.",
         "Move": "Move to New Party",
         "Leave": "Leave on Old Party"
+      },
+      "Scheduler": {
+        "Label": "NPC Scheduler",
+        "Button": "Create / Update Scheduler Macro",
+        "Hint": "Creates a macro named \"AHD Scheduler\" that opens the NPC scheduler; drag it to the hotbar. Safe to re-run."
       }
     },
     "Setup": {
@@ -106,7 +111,10 @@
       "SetupFailed": "Faction setup failed. See the console for details.",
       "MilestoneEarned": "{party} earned Milestone {number}: {name}",
       "MilestoneRemoved": "{party} no longer has Milestone {number}: {name}",
-      "MilestoneError": "Failed to update Milestone {number}. See the console for details."
+      "MilestoneError": "Failed to update Milestone {number}. See the console for details.",
+      "SchedulerMacroCreated": "Created the scheduler macro \"{name}\" in the Macros directory.",
+      "SchedulerMacroUpdated": "The scheduler macro \"{name}\" is up to date.",
+      "SchedulerMacroFailed": "Creating the scheduler macro failed. See the console for details."
     },
     "Chat": {
       "Gained": "{party} gained renown",
@@ -147,6 +155,126 @@
       "Renown": "Renown {value} ({tier})",
       "Mismatch": "Approval ({approval}) and renown ({renown}) differ.",
       "MismatchSaturated": "Approval ({approval}) and renown ({renown}) differ. Approval is capped at ±10 and renown is not, so this can be expected after reaching a cap."
+    },
+    "Scheduler": {
+      "MacroName": "AHD Scheduler",
+      "ChatAlias": "AHD NPC Scheduler",
+      "Token": "{scene} at ({x}, {y})",
+      "TokenHidden": "{scene} at ({x}, {y}), hidden",
+      "Period": {
+        "Dawn": "Dawn",
+        "Morning": "Morning",
+        "Court": "Court",
+        "Lunch": "Lunch",
+        "Afternoon": "Afternoon",
+        "Dinner": "Dinner",
+        "Late evening": "Late evening",
+        "Night": "Night"
+      },
+      "Dialog": {
+        "Title": "AHD Scheduler",
+        "Period": "Time of Day",
+        "PeriodOption": "{period} ({start}–{end})",
+        "Ruined": "Ruined Manor",
+        "WightCount": "Manor Wights remaining (0–{max})",
+        "Cottage": "Wight Cottage Destroyed",
+        "No": "No",
+        "Yes": "Yes",
+        "Feyward": "Feyward Manor",
+        "TymnasLabel": "Tymnas's Status",
+        "Tymnas": {
+          "auto": "Keep current (uses saved state)",
+          "Shadeward": "Not freed (Shadeward)",
+          "Feyward": "Freed (Feyward)"
+        },
+        "FormLabel": "Elscieth / Sylvaria",
+        "Form": {
+          "sylvaria": "Sylvaria (Chirneros at the tree)",
+          "elscieth": "Redeemed (Elscieth replaces Sylvaria)",
+          "slain": "Slain (Chirneros mourns)"
+        },
+        "Shadeward": "Shadeward Manor",
+        "WraithsLabel": "Greenhouse Wraiths",
+        "Wraiths": {
+          "hidden": "Hidden (quest not started)",
+          "alive": "Alive",
+          "dead": "Dead"
+        },
+        "Note": "Preview does not change tokens or save settings. Undo restores the last applied scheduler run.",
+        "Preview": "Preview Saved Plan",
+        "Reroll": "Preview New Plan",
+        "Undo": "Undo last apply",
+        "Cancel": "Cancel"
+      },
+      "Preview": {
+        "Title": "AHD Scheduler Preview",
+        "Apply": "Apply this plan",
+        "Close": "Close without applying"
+      },
+      "Report": {
+        "Applied": "Applied",
+        "Title": "AHD Scheduler · {period}",
+        "Summary": "Removes {replaced} existing token(s) and places {placed} new token(s) at their scheduled locations.",
+        "SummaryApplied": "Removed {replaced} existing token(s) and placed {placed} new token(s) at their scheduled locations.",
+        "Reused": "Saved choices reused.",
+        "Fresh": "Fresh choices; saved only on Apply.",
+        "CannotApply": "Cannot apply:",
+        "Npc": "NPC",
+        "Destination": "Destination / status",
+        "AllRealms": "Both",
+        "Notes": "Coordinates and review notes",
+        "Coordinates": "{npc}: {coords}, elevation {elevation}",
+        "Wights": "Manor Wights ×{count}",
+        "KeptDead": "HP 0: existing tokens left in place; no replacement spawned",
+        "Shiftless": "Greenhouse wraiths",
+        "ShiftlessNone": "No hostile wraith, specter or shadow tokens found at the three Shiftless Dead locations",
+        "ShiftlessDead": "Dead: {total} token(s) left as they are ({counts})",
+        "ShiftlessHidden": "Hidden: {changed} of {total} token(s) changed ({counts})",
+        "ShiftlessVisible": "Visible: {changed} of {total} token(s) changed ({counts})"
+      },
+      "Warning": {
+        "Unlinked": "{name}'s prototype is not linked; recreating it can reset token-specific actor state.",
+        "NoShiftlessDead": "Shiftless Dead: no hostile tokens found at {area}.",
+        "MeetingHost": "{name}: meeting host unavailable; kept the fallback destination.",
+        "TymnasAvoidsGreenhouse": "Greenhouse wraiths: Shadeward Tymnas avoids the greenhouse. This is controlled explicitly, not inferred from quest text.",
+        "VisualCheck": "Room labels use journal references and scene pins. New dinner positions and room-edge placements still need an in-game visual check.",
+        "WightRoom": "Manor Wights: no room has space for a group of {size}.",
+        "TymnasFreed": "Tymnas was observed in Feyward before cleanup; the freed state will be remembered on Apply."
+      },
+      "Undo": {
+        "Title": "Undo AHD scheduler",
+        "Content": "Restore the token placements and token data saved immediately before the last apply? Linked actor HP/items/effects and game time are not reverted."
+      },
+      "Notify": {
+        "GMOnly": "Run the AHD scheduler as a GM.",
+        "Failed": "AHD Scheduler: {message}",
+        "Applied": "AHD Scheduler applied {period}.",
+        "VisibilityFailed": "Placements applied, but Shiftless Dead visibility failed: {message}",
+        "NothingToUndo": "No scheduler run to undo.",
+        "Undone": "Restored the previous AHD token placements."
+      },
+      "Error": {
+        "Scene": "Scene",
+        "Level": "Level in {scene}",
+        "NotUnique": "{kind} '{name}': expected one, found {count}.",
+        "SceneId": "Scene '{name}' with ID {id} not found.",
+        "Elevation": "No finite standing elevation for {level}.",
+        "NoActor": "No NPC actor named '{name}' in the Actors directory.",
+        "ManyActors": "Found {count} NPC actors named '{name}'; expected one. Rename or delete the extras: {actors}.",
+        "NoFolder": "(no folder)",
+        "Duplicates": "Found {count} '{name}' tokens in {realm}; expected at most {limit}. Delete the extras, then preview again: {tokens}.",
+        "Hp": "Cannot read HP for {name}.",
+        "LevelMissing": "{name}: destination level missing.",
+        "Coordinates": "{name}: invalid coordinates.",
+        "Bounds": "{name}: destination outside canvas bounds.",
+        "LevelElevation": "{name}: elevation outside selected level.",
+        "TokensChanged": "Tokens changed while preview was open. Run a fresh preview.",
+        "StateChanged": "Scheduler state changed while preview was open. Run a fresh preview.",
+        "HpChanged": "{name}'s HP changed while preview was open. Run a fresh preview.",
+        "ApplyFailed": "{message}. Original tokens were not deleted.",
+        "ApplyPartial": "{message}. Apply partly completed: use Undo last apply before proceeding.",
+        "UndoScene": "Undo scene missing: {id}"
+      }
     }
   }
 }

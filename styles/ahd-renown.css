@@ -393,3 +393,154 @@ li[data-ahd-renown-entry] .ahd-renown-entry-count {
   font-style: italic;
   opacity: 0.75;
 }
+
+/*
+ * NPC scheduler options dialog. Every row is a two-column grid with the same label width, so controls line up
+ * across fieldsets; fieldset rows subtract the fieldset's horizontal padding and border from the label column.
+ */
+.ahd-renown-scheduler {
+  --ahd-scheduler-label-width: 15em;
+  --ahd-scheduler-fieldset-inset: 11px;
+}
+
+.ahd-renown-scheduler .form-group {
+  display: grid;
+  grid-template-columns: var(--ahd-scheduler-label-width) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.ahd-renown-scheduler fieldset .form-group {
+  grid-template-columns: calc(var(--ahd-scheduler-label-width) - var(--ahd-scheduler-fieldset-inset)) minmax(0, 1fr);
+}
+
+.ahd-renown-scheduler .form-group > label {
+  flex: none;
+  max-width: none;
+  line-height: 1.2;
+}
+
+.ahd-renown-scheduler .form-group > select,
+.ahd-renown-scheduler .form-group > input {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.ahd-renown-scheduler-dialog .form-footer button {
+  white-space: nowrap;
+}
+
+.ahd-renown-scheduler fieldset {
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 2px 10px 6px;
+  border: 1px solid var(--color-border-light-primary, #777);
+  border-radius: 4px;
+}
+
+.ahd-renown-scheduler legend {
+  padding: 0 6px;
+  font-weight: bold;
+}
+
+.ahd-renown-scheduler .hint {
+  margin: 8px 0 0;
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+/* NPC scheduler preview: the report scrolls inside a frame so the buttons stay visible. */
+.application.dialog.ahd-renown-scheduler-preview {
+  max-height: calc(100dvh - 48px);
+}
+
+.ahd-renown-scheduler-preview .window-content,
+.ahd-renown-scheduler-preview form.dialog-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ahd-renown-scheduler-preview form.dialog-form {
+  gap: 8px;
+}
+
+.ahd-renown-scheduler-preview .dialog-content {
+  display: block;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ahd-renown-scheduler-preview .form-footer {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.ahd-renown-scheduler-preview .ahd-renown-scheduler-report {
+  max-height: min(60vh, 650px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--color-border-light-primary, #777);
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.ahd-renown-scheduler-report p {
+  margin: 0 0 8px;
+}
+
+.ahd-renown-scheduler-report table {
+  width: 100%;
+  margin: 6px 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.ahd-renown-scheduler-report th:first-child,
+.ahd-renown-scheduler-report td:first-child {
+  width: 12em;
+}
+
+.ahd-renown-scheduler-report th,
+.ahd-renown-scheduler-report td {
+  padding: 4px 8px;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  word-break: normal;
+  line-height: 1.25;
+  text-align: left;
+}
+
+/* Realm headers stand apart from NPC rows: tinted band, small caps, and a rule beneath. */
+.ahd-renown-scheduler-report tr.realm {
+  background: none;
+}
+
+.ahd-renown-scheduler-report tr.realm th {
+  padding-top: 5px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--color-border-highlight, #ff6400);
+  background: rgb(from var(--color-border-highlight, #ff6400) r g b / 15%);
+  font-size: 0.95em;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+}
+
+.ahd-renown-scheduler-report tr.realm:not(:first-child) th {
+  border-top: 12px solid transparent;
+  background-clip: padding-box;
+}
+
+.ahd-renown-scheduler-report .realm-heading {
+  margin: 10px 0 4px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--color-border-highlight, #ff6400);
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+}

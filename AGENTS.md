@@ -101,9 +101,11 @@ scripts/
   quench.mjs            In-world integration tests (only when Quench is installed)
   milestone-service.mjs Milestone state (manual marks + linked outcomes), marking, announcements, moving marks
   milestone-journal.mjs Milestone marks/buttons/progress on AHD's Milestones page; buttons after award paragraphs
+  scheduler.mjs         NPC scheduler (Foundry side): dialog, token lookup, preview/apply/undo, scheduler macro
   data/entries.mjs      128 approval outcomes (generated + hand-curated; see below)
   data/milestones.mjs   AHD's 30 milestones, award paragraph locations, linked outcomes, and the level table
   data/factions.mjs     12 faction definitions
+  data/schedule.mjs     Scheduler NPCs, periods, realm scenes, wight spots/posts, Shiftless Dead areas
   data/story-order.mjs  Per-NPC, per-manor page order for faction descriptions and the party's Renown tab
   renown-list-order.mjs Orders the party's Renown tab (wraps dnd5e's item list sorting)
   logic/                Pure functions with no Foundry globals (unit-testable in Node)
@@ -145,6 +147,24 @@ tools/                  Developer tools, not part of releases: diff-approvals.mj
 - Award paragraphs are found at render time by their link to the Milestones page and matched by position on the page.
 - `applyEntry`/`removeEntry` and `setMilestoneMarked` compare completed milestones before and after, then notify and
   post a chat card (whispered to GMs, `milestoneChatCards` setting) for each change, noting a level reached.
+
+## NPC scheduler
+
+- A script that randomizes and implements the daily routines and placement of Appendix NPCs and various scene monsters.
+- Ported and improved from existing "AHD Scheduler" community macros from the Foundry AHD channel in discord. 
+- Opened with `api.schedule()`; the config menu's button creates a world macro (flag `flags.ahd-renown.schedulerMacro`) whose
+  command only calls that, and re-running it restores the command. No compendium and no setting: it is opt-in by use.
+- `logic/scheduler.mjs#planSchedule` is pure and returns scene/level *names*; `scheduler.mjs` resolves them to
+  documents. Random choices go through `createRoller`, keyed and saved per day/period/story, so "Preview Saved Plan"
+  replays them. Draws happen the first time a key is used, so reordering statements in `planSchedule` changes which
+  saved numbers feed which decision.
+- State lives in world flags on "The Shadeward Manor" scene (`SCHEDULER_WORLD_FLAGS`);
+  `CACHE_FORMAT` matches it so saved choices carry over. Created tokens get a run-id flag for undo.
+- Only `type: "npc"` actors and their tokens are matched, so Faction actors with the same names are ignored. More
+  tokens per realm than `MAX_TOKENS_PER_REALM` is an error listing each token's location. 
+- Manor Wights are always placed hidden for GM convenience: cottage by day (manor shelters if destroyed), patrol posts from Dinner on.
+- The Shiftless Dead (hostile wraith/specter/shadow/shadow servant tokens inside `SHIFTLESS_DEAD_AREAS`) 
+  are hidden or shown by the "Greenhouse Wraiths" state; Dead leaves them alone.
 
 ## Entry data (`scripts/data/entries.mjs`)
 

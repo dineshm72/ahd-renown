@@ -1,0 +1,36 @@
+<div class="{{cssClass}}">
+    <div class="form-group">
+        <label>{{localize "AHDRENOWN.Scheduler.Dialog.Period"}}</label>
+        <select name="period">{{selectOptions periodOptions selected=period}}</select>
+    </div>
+    <fieldset>
+        <legend>{{localize "AHDRENOWN.Scheduler.Dialog.Ruined"}}</legend>
+        <div class="form-group">
+            <label>{{localize "AHDRENOWN.Scheduler.Dialog.WightCount" max=maxWights}}</label>
+            <input name="wights" type="number" min="0" max="{{maxWights}}" step="1" value="{{wights}}">
+        </div>
+        <div class="form-group">
+            <label>{{localize "AHDRENOWN.Scheduler.Dialog.Cottage"}}</label>
+            <select name="cottage">{{selectOptions cottageOptions selected=cottage}}</select>
+        </div>
+    </fieldset>
+    <fieldset>
+        <legend>{{localize "AHDRENOWN.Scheduler.Dialog.Feyward"}}</legend>
+        <div class="form-group">
+            <label>{{localize "AHDRENOWN.Scheduler.Dialog.TymnasLabel"}}</label>
+            <select name="tymnas">{{selectOptions tymnasOptions selected=tymnas}}</select>
+        </div>
+        <div class="form-group">
+            <label>{{localize "AHDRENOWN.Scheduler.Dialog.FormLabel"}}</label>
+            <select name="storyForm">{{selectOptions formOptions selected=form}}</select>
+        </div>
+    </fieldset>
+    <fieldset>
+        <legend>{{localize "AHDRENOWN.Scheduler.Dialog.Shadeward"}}</legend>
+        <div class="form-group">
+            <label>{{localize "AHDRENOWN.Scheduler.Dialog.WraithsLabel"}}</label>
+            <select name="wraiths">{{selectOptions wraithOptions selected=wraiths}}</select>
+        </div>
+    </fieldset>
+    <p class="hint">{{localize "AHDRENOWN.Scheduler.Dialog.Note"}}</p>
+</div>

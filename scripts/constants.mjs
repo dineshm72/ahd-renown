@@ -77,7 +77,18 @@ export const FLAGS = Object.freeze({
   factionKey: "factionKey",
   realm: "realm",
   folderKey: "folderKey",
-  managedImg: "managedImg"
+  managedImg: "managedImg",
+  schedulerMacro: "schedulerMacro"
+});
+
+/**
+ * World-scope flags used by the NPC scheduler: `state` on the state scene (story state, saved choices, undo backup)
+ * and `run` on each token it creates (the id of the apply that created it). They keep the names used by the world
+ * macro the scheduler replaced, so that macro's saved state and undo carry over.
+ */
+export const SCHEDULER_WORLD_FLAGS = Object.freeze({
+  state: "ahdSchedulerV14",
+  run: "ahdSchedulerRun"
 });
 
 /** Folder key for the top-level Faction actor folder; realm folders use the realm key. */
@@ -120,7 +131,11 @@ export const CSS = Object.freeze({
   milestoneStatus: "ahd-renown-milestone-status",
   milestoneProgress: "ahd-renown-milestone-progress",
   levelReached: "ahd-renown-level-reached",
-  levelNext: "ahd-renown-level-next"
+  levelNext: "ahd-renown-level-next",
+  scheduler: "ahd-renown-scheduler",
+  schedulerDialog: "ahd-renown-scheduler-dialog",
+  schedulerPreview: "ahd-renown-scheduler-preview",
+  schedulerReport: "ahd-renown-scheduler-report"
 });
 
 /** Attribute marking an item of AHD's milestone list with the milestone's id. */
