@@ -1,0 +1,36 @@
+<div class="{{cssClass}}">
+    {{#if chat}}<p><strong>{{localize "AHDRENOWN.Scheduler.Report.Applied"}}</strong></p>{{/if}}
+    <p>
+        <strong>{{localize "AHDRENOWN.Scheduler.Report.Title" period=period}}</strong><br>
+        {{#if chat}}{{localize "AHDRENOWN.Scheduler.Report.SummaryApplied" replaced=replaced placed=placed}}{{else}}{{localize "AHDRENOWN.Scheduler.Report.Summary" replaced=replaced placed=placed}}{{/if}}<br>
+        {{#if reused}}{{localize "AHDRENOWN.Scheduler.Report.Reused"}}{{else}}{{localize "AHDRENOWN.Scheduler.Report.Fresh"}}{{/if}}
+    </p>
+    {{#if errors.length}}
+    <p><strong>{{localize "AHDRENOWN.Scheduler.Report.CannotApply"}}</strong></p>
+    <ul>{{#each errors}}<li>{{this}}</li>{{/each}}</ul>
+    {{/if}}
+    {{#if chat}}
+    {{#each realms}}
+    <p class="realm-heading"><strong>{{label}}</strong></p>
+    <ul>
+        {{#each rows}}<li><strong>{{npc}}</strong>: {{label}}{{#if reason}}<br><small>{{reason}}</small>{{/if}}</li>{{/each}}
+    </ul>
+    {{/each}}
+    {{else}}
+    <table>
+        <thead><tr><th>{{localize "AHDRENOWN.Scheduler.Report.Npc"}}</th><th>{{localize "AHDRENOWN.Scheduler.Report.Destination"}}</th></tr></thead>
+        <tbody>
+            {{#each realms}}
+            <tr class="realm"><th colspan="2">{{label}}</th></tr>
+            {{#each rows}}
+            <tr><td><strong>{{npc}}</strong></td><td>{{label}}{{#if reason}}<br><small>{{reason}}</small>{{/if}}</td></tr>
+            {{/each}}
+            {{/each}}
+        </tbody>
+    </table>
+    {{/if}}
+    <details>
+        <summary>{{localize "AHDRENOWN.Scheduler.Report.Notes"}}</summary>
+        <ul>{{#each notes}}<li>{{this}}</li>{{/each}}</ul>
+    </details>
+</div>

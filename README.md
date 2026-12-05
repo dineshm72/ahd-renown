@@ -54,6 +54,26 @@ Renown will also be displayed on the Faction actors, along with a link to their 
 
 A few +0 Renown buttons are inserted where no native Approval button exists, in order to help GMs track game state better.  Similarly, a few additional +X buttons are added in places the native Approval buttons did not capture all the variations that the journal text indicated.  
 
+## NPC Scheduler
+
+The module also includes a scheduler that moves the manor household's NPC tokens and selected monsters to where their daily schedules put them. Setup creates a macro for it.
+The scheduler can also be opened with `game.modules.get("ahd-renown").api.schedule()`.
+
+The scheduler opens on the period matching the current world time. Optionally adjust the period and story state, then preview:
+
+- **Preview Saved Plan** reuses the random choices already made for that day, period and story state, so the household stays put if you run it again. **Preview New Plan** rolls new ones.
+- The preview lists every related token placement; nothing changes until you click **Apply this plan**, and it refuses to apply if anything changed while the preview was open.
+- **Undo last apply** restores the tokens, Shiftless Dead visibility and story state from before the last apply.
+
+Story options:
+
+- **Manor Wights** (Ruined realm): how many remain, and whether the Groundskeeper's Cottage is destroyed. Wights are always placed hidden, so you reveal them only when you want. By day they rest inside the cottage (or shelter in the manor's dark rooms if it is destroyed); from Dinner on they patrol in groups at up to four posts: the fountain at the center of the grounds, the first-floor hallway intersection, outside the front door, and the second-floor Eastern Hallway.
+- **Tymnas's Status**: Not freed (Shadeward) or Freed (Feyward). "Keep current" uses the last applied choice, or Freed once his token is manually moved from Shadeward to a Feyward scene.
+- **Elscieth / Sylvaria**: which form is active, or slain.
+- **Greenhouse Wraiths** (the Shiftless Dead): Hidden (the quest has not started), Alive (so they block greenhouse access), or Dead. Hidden and Alive hide or show the hostile wraith, specter and shadow tokens at their three locations; Alive also keeps Tymnas and Vivesna out of the greenhouse.
+
+The scheduler only matches NPC actors and their tokens on the realm scenes, never Faction actors. If an NPC has more tokens than expected in a realm, the preview lists each token's scene, level and position so you can remove the stray copies. NPCs at 0 HP are ignored.
+
 ## Settings
 
 - **Add Renown Buttons to Journals**: on by default, generally required for this module to do anything useful.
@@ -67,6 +87,10 @@ A few +0 Renown buttons are inserted where no native Approval button exists, in 
 - Changing the party actor offers to move the existing renown items to the new party. Approval is not changed.
 - Deleting a Renown item directly from the party sheet removes the renown but does not reverse approval.
 - AHD caps approval at ±10 before applying each change; renown has no cap. Removing an outcome that was applied while an NPC was at the cap can therefore leave approval and renown different. The tracker warning explains this case.
+
+## Credits
+
+- The NPC scheduler is adapted from a macro shared on the community AHD Discord: the original idea and first version by Scyrizu, polished by Una, extended by Acceptance.
 
 ## Legal
 

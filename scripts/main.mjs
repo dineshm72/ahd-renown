@@ -13,6 +13,7 @@ import { onRenderJournalEntryPageSheet, refreshControls, rerenderOpenJournals } 
 import { registerQuenchTests } from "./quench.mjs";
 import { applyEntry, entryIndex, getAppliedItems, moveRenown, removeEntry, syncItemNames } from "./renown-service.mjs";
 import { orderPartyRenownLists, sectionZeroRenownItems } from "./renown-list-order.mjs";
+import { createSchedulerMacro, runScheduler } from "./scheduler.mjs";
 import {
   autoDetectParty, onRenderSettingsConfig, REBUILD_HOOK, registerSettings, STATE_CHANGED_HOOK
 } from "./settings.mjs";
@@ -63,7 +64,9 @@ Hooks.once("ready", async () => {
     getMilestoneState,
     getMilestoneProgress,
     setMilestoneMarked,
-    moveMilestones
+    moveMilestones,
+    schedule: runScheduler,
+    createSchedulerMacro
   };
   await autoDetectParty();
   await renameOutdatedItems();

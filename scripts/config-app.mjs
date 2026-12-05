@@ -2,6 +2,7 @@ import { MODULE_ID, SETTINGS } from "./constants.mjs";
 import { countFactionActors, setupFactions } from "./faction-setup.mjs";
 import { getManualMilestoneIds, moveMilestones } from "./milestone-service.mjs";
 import { getAppliedItems, moveRenown } from "./renown-service.mjs";
+import { createSchedulerMacro } from "./scheduler.mjs";
 import { getStatus, isAhdActive, isRenownEnabled, PROBLEMS } from "./status.mjs";
 
 const { ApplicationV2, DialogV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -29,7 +30,8 @@ export class RenownConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       closeOnSubmit: true
     },
     actions: {
-      setupFactions: RenownConfigApp.#onSetupFactions
+      setupFactions: RenownConfigApp.#onSetupFactions,
+      createSchedulerMacro: RenownConfigApp.#onCreateSchedulerMacro
     }
   };
 
@@ -62,6 +64,7 @@ export class RenownConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       partyOptions: groups.map(actor => ({ value: actor.id, label: actor.name, selected: actor.id === partyId })),
       hasGroups: groups.length > 0,
       canSetup: renownEnabled && isAhdActive(),
+      canCreateSchedulerMacro: isAhdActive(),
       buttons: [{ type: "submit", icon: "fa-solid fa-floppy-disk", label: "AHDRENOWN.Config.Save" }]
     };
   }
@@ -129,5 +132,23 @@ export class RenownConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications.error("AHDRENOWN.Notify.SetupFailed", { localize: true });
     }
     this.render();
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Create the world macro that opens the NPC scheduler, or restore its command.
+   * @this {RenownConfigApp}
+   * @returns {Promise<void>}
+   */
+  static async #onCreateSchedulerMacro() {
+    try {
+      const { macro, created } = await createSchedulerMacro();
+      const key = created ? "AHDRENOWN.Notify.SchedulerMacroCreated" : "AHDRENOWN.Notify.SchedulerMacroUpdated";
+      ui.notifications.info(game.i18n.format(key, { name: macro.name }));
+    } catch(error) {
+      console.error(`${MODULE_ID} | Creating the scheduler macro failed.`, error);
+      ui.notifications.error("AHDRENOWN.Notify.SchedulerMacroFailed", { localize: true });
+    }
   }
 }
