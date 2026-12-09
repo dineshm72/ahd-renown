@@ -2,7 +2,7 @@
   "id": "ahd-renown",
   "title": "A House Divided: Renown",
   "description": "Tracks A House Divided approval changes with the dnd5e Renown system. Adds one-click Renown buttons beneath each approval button in the adventure journals, shows which outcomes have already been applied, and creates a Faction actor for each Approval NPC.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "authors": [
     {
       "name": "dinesh",

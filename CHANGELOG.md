@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - Add Milestone tracking
 
 - Added Milestone tracking (with level advancement progress), both manually tracked and tied to renown activity completion, including optional chat cards for the GM
 
