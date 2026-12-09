@@ -1,6 +1,7 @@
 # Builds the module zip and module.json when a GitHub release is published, attaches them to the release, and
 # registers the release with Foundry's package directory if the FOUNDRY_RELEASE_TOKEN secret is set.
-# Release tags must look like v1.2.3. Set the FOUNDRY_DRY_RUN repository variable to "true" to only validate the
+# Release tags must look like v1.2.3, and the tagged commit's module.json version and CHANGELOG.md section must match
+# the tag. Set the FOUNDRY_DRY_RUN repository variable to "true" to only validate the
 # Foundry request.
 name: Release
 
@@ -24,6 +25,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+
+      - name: Check module.json and CHANGELOG.md match the tag
+        run: node tools/release.mjs check "$TAG"
 
       - name: Run unit tests
         run: npm test

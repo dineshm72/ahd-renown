@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
-  foundryReleaseRequest, prepareManifest, releaseUrls, versionFromTag, ZIP_NAME
+  checkRelease, foundryReleaseRequest, hasChangelogSection, prepareManifest, releaseUrls, versionFromTag, ZIP_NAME
 } from "../../tools/release.mjs";
 
 const REPOSITORY = "owner/ahd-renown";
@@ -49,6 +49,53 @@ describe("release tool", () => {
 
   it("matches the repository and release links in module.json", () => {
     assert.equal(MANIFEST.manifest, releaseUrls("dineshm72/ahd-renown", "unused").latestManifest);
-    assert.equal(MANIFEST.download, releaseUrls("dineshm72/ahd-renown", `v${MANIFEST.version}`).download);
+    const downloadTag = /\/releases\/download\/(v[^/]+)\//.exec(MANIFEST.download)?.[1];
+    assert.ok(downloadTag, `module.json download URL "${MANIFEST.download}" names no release tag`);
+    versionFromTag(downloadTag);
+    assert.equal(MANIFEST.download, releaseUrls("dineshm72/ahd-renown", downloadTag).download);
+  });
+
+  describe("release check", () => {
+    const READY_MANIFEST = { version: "1.2.3" };
+    const READY_CHANGELOG = "# Changelog\n\n## 1.2.3\n\n- Fixed something\n\n## 1.2.2\n\n- Older fix\n";
+
+    it("accepts a matching module.json version and changelog section", () => {
+      assert.doesNotThrow(() => checkRelease(TAG, { manifest: READY_MANIFEST, changelog: READY_CHANGELOG }));
+    });
+
+    it("accepts a changelog heading with a title", () => {
+      assert.ok(hasChangelogSection("## 1.2.3 – Milestone tracking\n", "1.2.3"));
+      assert.ok(hasChangelogSection("## 1.2.3 - Fixes\n", "1.2.3"));
+    });
+
+    it("rejects headings for other versions or at other levels", () => {
+      for ( const changelog of ["## 1.2.30\n", "## 11.2.3\n", "## 1.2.3.4\n", "## 1x2x3\n", "### 1.2.3\n", "# 1.2.3\n",
+        "## Unreleased\n- 1.2.3\n", "Text ## 1.2.3\n", ""] ) {
+        assert.equal(hasChangelogSection(changelog, "1.2.3"), false, JSON.stringify(changelog));
+      }
+    });
+
+    it("finds the section anywhere in the changelog, whatever the line endings", () => {
+      assert.ok(hasChangelogSection("# Changelog\r\n\r\n## 1.2.3\r\n\r\n- Fix\r\n", "1.2.3"));
+    });
+
+    it("reports a module.json version that doesn't match the tag", () => {
+      assert.throws(() => checkRelease(TAG, { manifest: { version: "1.2.2" }, changelog: READY_CHANGELOG }),
+        /module\.json version is 1\.2\.2 but the tag is v1\.2\.3/);
+    });
+
+    it("reports a missing changelog section", () => {
+      const changelog = "# Changelog\n\n## Unreleased\n\n- Fixed something\n\n## 1.2.2\n";
+      assert.throws(() => checkRelease(TAG, { manifest: READY_MANIFEST, changelog }), /CHANGELOG\.md has no "## 1\.2\.3"/);
+    });
+
+    it("reports every problem at once", () => {
+      assert.throws(() => checkRelease(TAG, { manifest: { version: "1.2.2" }, changelog: "" }),
+        error => /module\.json version/.test(error.message) && /CHANGELOG\.md has no/.test(error.message));
+    });
+
+    it("rejects a malformed tag before checking anything else", () => {
+      assert.throws(() => checkRelease("1.2.3", { manifest: READY_MANIFEST, changelog: READY_CHANGELOG }), /must look like/);
+    });
   });
 });

@@ -1,6 +1,7 @@
 /**
  * Developer tool used by .github/workflows/release.yml when a GitHub release is published. Not part of the module.
  *
+ *   node tools/release.mjs check <tag>     Check that module.json and CHANGELOG.md were prepared for the release.
  *   node tools/release.mjs prepare <tag>   Write the release's version and download URLs into module.json.
  *   node tools/release.mjs publish <tag>   Register the release with Foundry's package directory. Needs the
  *                                          FOUNDRY_RELEASE_TOKEN environment variable; FOUNDRY_DRY_RUN=true only
@@ -24,6 +25,46 @@ export const ZIP_NAME = "ahd-renown.zip";
 const FOUNDRY_RELEASE_URL = "https://foundryvtt.com/_api/packages/release_version/";
 
 const MANIFEST_PATH = fileURLToPath(new URL("../module.json", import.meta.url));
+const CHANGELOG_PATH = fileURLToPath(new URL("../CHANGELOG.md", import.meta.url));
+
+/**
+ * @param {string} text
+ * @returns {string}  The text with regular expression syntax escaped.
+ */
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Whether a changelog has a section for a version: a "## 1.2.3" heading, optionally followed by a title.
+ * @param {string} changelog   The contents of CHANGELOG.md.
+ * @param {string} version
+ * @returns {boolean}
+ */
+export function hasChangelogSection(changelog, version) {
+  return new RegExp(`^##[ \\t]+${escapeRegExp(version)}(?:[ \\t].*)?\\r?$`, "m").test(String(changelog));
+}
+
+/**
+ * Check that the repository was prepared for a release: module.json's version and a CHANGELOG.md section both match
+ * the tag. Every problem found is reported together.
+ * @param {string} tag
+ * @param {{manifest: object, changelog: string}} repository   The current module.json and CHANGELOG.md.
+ * @throws {Error}  If the tag is malformed or the repository doesn't match it.
+ */
+export function checkRelease(tag, { manifest, changelog }) {
+  const version = versionFromTag(tag);
+  const problems = [];
+  if ( manifest?.version !== version ) {
+    problems.push(`module.json version is ${manifest?.version} but the tag is ${tag}. Merge a release commit that `
+      + `sets "version": "${version}" before publishing.`);
+  }
+  if ( !hasChangelogSection(changelog, version) ) {
+    problems.push(`CHANGELOG.md has no "## ${version}" section. Merge a release commit that renames "## Unreleased" `
+      + `to "## ${version}" before publishing.`);
+  }
+  if ( problems.length ) throw new Error(`Release ${tag} is not ready:\n- ${problems.join("\n- ")}`);
+}
 
 /**
  * @param {string} tag
@@ -91,6 +132,11 @@ export function foundryReleaseRequest(manifest, { repository, tag, dryRun }) {
 async function main(command, tag) {
   const repository = process.env.GITHUB_REPOSITORY;
   const manifest = JSON.parse(await readFile(MANIFEST_PATH, "utf8"));
+  if ( command === "check" ) {
+    checkRelease(tag, { manifest, changelog: await readFile(CHANGELOG_PATH, "utf8") });
+    console.log(`module.json and CHANGELOG.md are ready for ${tag}`);
+    return;
+  }
   if ( command === "prepare" ) {
     await writeFile(MANIFEST_PATH, `${JSON.stringify(prepareManifest(manifest, { repository, tag }), null, 2)}\n`);
     console.log(`Prepared module.json for ${tag}`);
@@ -113,7 +159,7 @@ async function main(command, tag) {
     console.log(`Foundry release ${body["dry-run"] ? "dry run " : ""}succeeded: ${text}`);
     return;
   }
-  throw new Error(`Unknown command "${command}"; use prepare or publish`);
+  throw new Error(`Unknown command "${command}"; use check, prepare or publish`);
 }
 
 if ( process.argv[1] && (fileURLToPath(import.meta.url) === process.argv[1]) ) {

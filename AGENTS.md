@@ -137,6 +137,7 @@ Each field, and how names and relationships were curated, is described in the do
 
 - Follow Foundry/dnd5e code style: 2-space indent, `if ( cond )` spacing, JSDoc on functions, `/* ---- */` separators.
 - User-facing strings go in `lang/en.json` under `AHDRENOWN.*`.
+- CHANGELOG.md entries are short and user-facing: describe functional changes and call out breaking changes. No implementation details, file names, test counts or per-feature breakdowns; one bullet per feature or fix is usually enough. Changes with nothing user-facing (refactors, tests, tooling) get no entry. Add entries under `## Unreleased`; if that heading isn't there (it isn't right after a release), add it above the latest release section.
 - Keep Foundry-free logic in `scripts/logic/` and `scripts/data/` so it can be unit tested.
 - Keep dev-only material out of what Foundry loads; the module folder is symlinked directly into a Data/modules dir.
 
@@ -151,9 +152,10 @@ Each field, and how names and relationships were curated, is described in the do
 
 ## Releasing
 
-Publishing a GitHub release tagged `vX.Y.Z` runs `.github/workflows/release.yml`: unit tests, then `tools/release.mjs
-prepare` stamps the version, manifest and download URLs into module.json, the zip is built from module.json, scripts,
-styles, templates, lang, README.md, CHANGELOG.md and LICENSE (files at the zip root), and both are attached to the
-release. If the `FOUNDRY_RELEASE_TOKEN` secret exists, `tools/release.mjs publish` registers the version with Foundry's
-Package Release API (repository variable `FOUNDRY_DRY_RUN=true` only validates). Update `version` in module.json and
-CHANGELOG.md in the commit being released, so the repository matches the release.
+Process:
+
+- Changes collect in CHANGELOG.md under `## Unreleased` (see Conventions).
+- Only the release commit changes the version: made through a PR like any other change, it sets `version` in module.json and renames `## Unreleased` to `## X.Y.Z` (a title may follow, e.g. `## 0.2.0 – Short Description`). It does not add a new `## Unreleased`.
+- Then publish a GitHub release from main tagged `vX.Y.Z`, with that changelog section as its notes.
+
+Publishing the release runs `.github/workflows/release.yml`: `tools/release.mjs check` fails the release unless module.json's version and a CHANGELOG.md section match the tag, then unit tests, then `tools/release.mjs prepare` stamps the version, manifest and download URLs into module.json, the zip is built from module.json, scripts, styles, templates, lang, README.md, CHANGELOG.md and LICENSE (files at the zip root), and both are attached to the release. If the `FOUNDRY_RELEASE_TOKEN` secret exists, `tools/release.mjs publish` registers the version with Foundry's Package Release API (repository variable `FOUNDRY_DRY_RUN=true` only validates). The repository's module.json `download` URL doesn't need updating in the release commit; the release stamps its own.
