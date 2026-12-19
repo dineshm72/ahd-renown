@@ -1,5 +1,24 @@
+# Build and development output
 node_modules/
 *.zip
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local secrets and agent instructions
+.env
+.env.*
+CLAUDE.local.md
+
+# Editor files
+.vscode/
+.idea/
+.history/
+*.swp
+*~
+
+# OS files
 .DS_Store
 Thumbs.db
-CLAUDE.local.md
+Desktop.ini
