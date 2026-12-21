@@ -2,6 +2,7 @@ import {
   BUTTON_LAYOUTS, CHAT_CARD_MODES, CSS, DEFAULT_PARTY_NAMES, EXCLUSIVE_OUTLINE_MODES, MODULE_ID, SETTING_DEFAULTS, SETTINGS
 } from "./constants.mjs";
 import { RenownConfigApp } from "./config-app.mjs";
+import { syncDariusJournalIndex } from "./darius-journal-index.mjs";
 import { getStatus } from "./status.mjs";
 
 /** Hook fired whenever anything that affects button or tracker state changes. */
@@ -130,6 +131,16 @@ export function registerSettings() {
     config: true,
     type: Boolean,
     default: SETTING_DEFAULTS[SETTINGS.milestoneChatCards]
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.dariusJournalIndex, {
+    name: "AHDRENOWN.Settings.DariusJournalIndex.Name",
+    hint: "AHDRENOWN.Settings.DariusJournalIndex.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: SETTING_DEFAULTS[SETTINGS.dariusJournalIndex],
+    onChange: enabled => syncDariusJournalIndex(enabled)
   });
 }
 

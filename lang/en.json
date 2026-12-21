@@ -41,7 +41,21 @@
       "MilestoneChatCards": {
         "Name": "Milestone Chat Cards",
         "Hint": "Also whisper a chat message to Gamemasters whenever the party earns or loses a milestone."
+      },
+      "DariusJournalIndex": {
+        "Name": "Index Darius' Journal Pages",
+        "Hint": "Add a Gamemaster-only page at the top of The Journal of Lord Darius Corvinarus listing where each of its pages is found, with links to both. Turning this off deletes the page."
       }
+    },
+    "DariusIndex": {
+      "Name": "Where These Pages Are Found",
+      "Intro": "Where the party can find each page of this journal. Added by A House Divided: Renown; turn off its \"Index Darius' Journal Pages\" setting to remove this page.",
+      "PageHeading": "Page",
+      "LocationHeading": "Where It Is Found",
+      "Location": "{page}: {section} ({journal})",
+      "Unknown": "Not linked anywhere in the adventure; place it yourself",
+      "NoJournal": "A House Divided: Renown could not find The Journal of Lord Darius Corvinarus in this world, so no index page was added.",
+      "Failed": "A House Divided: Renown could not update the index page in Darius' journal. See the console for details."
     },
     "Problem": {
       "Heading": "A House Divided: Renown is inactive:",
