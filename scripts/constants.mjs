@@ -28,6 +28,7 @@ export const SETTINGS = Object.freeze({
   chatCards: "chatCards",
   milestoneTracking: "milestoneTracking",
   milestoneChatCards: "milestoneChatCards",
+  dariusJournalIndex: "dariusJournalIndex",
   configMenu: "configMenu"
 });
 
@@ -60,7 +61,8 @@ export const SETTING_DEFAULTS = Object.freeze({
   [SETTINGS.enforceExclusive]: true,
   [SETTINGS.chatCards]: CHAT_CARD_MODES.everyone,
   [SETTINGS.milestoneTracking]: true,
-  [SETTINGS.milestoneChatCards]: true
+  [SETTINGS.milestoneChatCards]: true,
+  [SETTINGS.dariusJournalIndex]: false
 });
 
 /**
@@ -78,7 +80,8 @@ export const FLAGS = Object.freeze({
   realm: "realm",
   folderKey: "folderKey",
   managedImg: "managedImg",
-  schedulerMacro: "schedulerMacro"
+  schedulerMacro: "schedulerMacro",
+  dariusIndex: "dariusIndex"
 });
 
 /**

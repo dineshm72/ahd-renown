@@ -1,4 +1,6 @@
 import { AHD_MODULE_ID, AHD_REPUTATION_SETTING, FLAGS, MODULE_ID, SETTING_DEFAULTS, SETTINGS } from "./constants.mjs";
+import { DARIUS_JOURNAL_ID, DARIUS_PAGE_LOCATIONS } from "./data/darius-journal.mjs";
+import { DARIUS_INDEX_PAGE_ID, syncDariusJournalIndex } from "./darius-journal-index.mjs";
 import { FACTIONS } from "./data/factions.mjs";
 import { LEVEL_TABLE_SECTION } from "./data/milestones.mjs";
 import { findFactionActor, setupFactions } from "./faction-setup.mjs";
@@ -321,6 +323,52 @@ function registerBatch(context) {
         if ( created.length ) await ChatMessage.implementation.deleteDocuments(created);
         await game.settings.set(MODULE_ID, SETTINGS.milestoneChatCards, original);
       }
+    });
+  });
+
+  describe("Darius journal index", () => {
+    /** @returns {JournalEntryPage[]} */
+    const indexPages = () => game.journal.get(DARIUS_JOURNAL_ID)?.pages
+      .filter(page => page.getFlag(MODULE_ID, FLAGS.dariusIndex)) ?? [];
+    let originallyEnabled;
+
+    before(function() {
+      if ( !game.journal.get(DARIUS_JOURNAL_ID) ) this.skip();
+      originallyEnabled = game.settings.get(MODULE_ID, SETTINGS.dariusJournalIndex);
+    });
+
+    after(async () => {
+      if ( originallyEnabled !== undefined ) await syncDariusJournalIndex(originallyEnabled);
+    });
+
+    it("creates one GM-only page at the top of the journal, and does not duplicate it", async () => {
+      await syncDariusJournalIndex(true);
+      await syncDariusJournalIndex(true);
+      const pages = indexPages();
+      assert.lengthOf(pages, 1);
+      const [index] = pages;
+      assert.strictEqual(index.id, DARIUS_INDEX_PAGE_ID);
+      assert.strictEqual(index.sort, Math.min(...index.parent.pages.map(page => page.sort)));
+      assert.strictEqual(index.ownership.default, CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE);
+      for ( const pageId of DARIUS_PAGE_LOCATIONS.keys() ) {
+        if ( index.parent.pages.has(pageId) ) assert.include(index.text.content, `JournalEntryPage.${pageId}]`, pageId);
+      }
+    });
+
+    it("links each location to its section", async () => {
+      await syncDariusJournalIndex(true);
+      const [index] = indexPages();
+      for ( const locations of DARIUS_PAGE_LOCATIONS.values() ) {
+        for ( const { journalId, pageId, anchor } of locations ) {
+          assert.include(index.text.content, `@UUID[JournalEntry.${journalId}.JournalEntryPage.${pageId}#${anchor}]`);
+        }
+      }
+    });
+
+    it("deletes the page when turned off", async () => {
+      await syncDariusJournalIndex(true);
+      await syncDariusJournalIndex(false);
+      assert.lengthOf(indexPages(), 0);
     });
   });
 }

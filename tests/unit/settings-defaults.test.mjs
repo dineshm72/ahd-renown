@@ -15,7 +15,8 @@ describe("SETTING_DEFAULTS", () => {
       [SETTINGS.enforceExclusive]: true,
       [SETTINGS.chatCards]: CHAT_CARD_MODES.everyone,
       [SETTINGS.milestoneTracking]: true,
-      [SETTINGS.milestoneChatCards]: true
+      [SETTINGS.milestoneChatCards]: true,
+      [SETTINGS.dariusJournalIndex]: false
     });
   });
 

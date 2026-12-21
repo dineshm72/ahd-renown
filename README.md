@@ -81,6 +81,7 @@ The scheduler only matches NPC actors and their tokens on the realm scenes, neve
 - **Outline Mutually Exclusive Outcomes**: None / Faction Descriptions / Faction Descriptions and Journals (default). Once one of a set of mutually exclusive outcomes is applied, the set is boxed. In journals the box spans the page text between the outcomes, so it can include unrelated buttons.
 - **Enforce Mutually Exclusive Outcomes**: on by default.
 - **Renown Chat Cards**: Off / Gamemasters Only / Everyone (default).
+- **Index Darius' Journal Pages**: off by default. When turned on, adds a Gamemaster-only page at the top of *The Journal of Lord Darius Corvinarus* listing where each of its pages is found, linking to both the page and the room section where it's found. Turning it off deletes that page. This is the only setting that changes an AHD document.
 
 ## Notes
 

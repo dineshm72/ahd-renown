@@ -102,11 +102,13 @@ scripts/
   milestone-service.mjs Milestone state (manual marks + linked outcomes), marking, announcements, moving marks
   milestone-journal.mjs Milestone marks/buttons/progress on AHD's Milestones page; buttons after award paragraphs
   scheduler.mjs         NPC scheduler (Foundry side): dialog, token lookup, preview/apply/undo, scheduler macro
+  darius-journal-index.mjs  Creates/rebuilds/deletes the index page in Darius' journal (dariusJournalIndex setting)
   data/entries.mjs      128 approval outcomes (generated + hand-curated; see below)
   data/milestones.mjs   AHD's 30 milestones, award paragraph locations, linked outcomes, and the level table
   data/factions.mjs     12 faction definitions
   data/schedule.mjs     Scheduler NPCs, periods, realm scenes, wight spots/posts, Shiftless Dead areas
   data/story-order.mjs  Per-NPC, per-manor page order for faction descriptions and the party's Renown tab
+  data/darius-journal.mjs  Where each page of Darius' journal is found (room page + section anchor)
   renown-list-order.mjs Orders the party's Renown tab (wraps dnd5e's item list sorting)
   logic/                Pure functions with no Foundry globals (unit-testable in Node)
 tests/unit/             node:test unit tests for data/, logic/ and tools/
@@ -114,7 +116,7 @@ tools/                  Developer tools, not part of releases: diff-approvals.mj
                         (see Releasing)
 ```
 
-- Journal injection is render-time only; AHD documents are never modified.
+- Journal injection is render-time only; AHD documents are never modified, with one opt-in exception: the `dariusJournalIndex` setting (off by default) adds a page to Darius' journal (see below).
 - Buttons and the tracker refresh via the `ahd-renown.stateChanged` hook (party renown item or milestone mark changes) and rebuild
   via `ahd-renown.rebuild` (settings, party, or renown-rule changes).
 - Item flags: `flags.ahd-renown.entryId`, `flags.ahd-renown.withApproval`. Removal reverses approval only if the
@@ -131,6 +133,12 @@ tools/                  Developer tools, not part of releases: diff-approvals.mj
   nest. Rendered DOM only.
 - Item flag `impliedBy` marks items applied automatically through `implies`; removing the cause removes only those.
 - Entry renames keep ids; on load the active GM renames existing party items to match (`syncItemNames`).
+
+## Darius' journal index
+
+- AHD's "The Journal of Lord Darius Corvinarus" (`RhllE2L6PEe9jLh6`) collects 22 pages the party can find that are scattered across the adventure. Turning the `dariusJournalIndex` setting on adds a page at the top of that journal (fixed id `DARIUS_INDEX_PAGE_ID`, lowest `sort`, flag `flags.ahd-renown.dariusIndex`, ownership NONE so it stays GM-only even if the journal is shared), or rebuilds it if it exists. Turning it off deletes the added page. Nothing happens on load; only the setting's `onChange` acts. A GM logged in from several browsers runs `onChange` in each with the same user, so the fixed id (with `keepId`) lets the server reject the second creation. Foundry still shows its own error toast in the losing session (it notifies every failed database request); the module only skips its own error when the journal is already in the wanted state.
+- `data/darius-journal.mjs` maps each findable page to the room page sections that link to it as a find (quests that only mention a page don't count). Loss, Failure and Greed are orphaned: nothing in the adventure links to them or says where they're found, so the index tells the GM to place them.
+- Rows follow the journal's page order. Page links have no label, so Foundry shows the current page name; location labels are built from the world's page names and `JournalEntryPage#toc` heading text at creation, so the repository holds only ids and anchors.
 
 ## Milestones
 
