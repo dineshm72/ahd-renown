@@ -6,6 +6,9 @@ node_modules/
 *.log
 npm-debug.log*
 
+# Foundry package lock, created in the module folder when the module is locked in the setup screen
+/ahd-renown.lock
+
 # Local secrets and agent instructions
 .env
 .env.*
