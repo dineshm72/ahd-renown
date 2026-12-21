@@ -1,7 +1,8 @@
 /**
  * Developer tool used by .github/workflows/release.yml when a GitHub release is published. Not part of the module.
  *
- *   node tools/release.mjs check <tag>     Check that module.json and CHANGELOG.md were prepared for the release.
+ *   node tools/release.mjs check <tag>     Check that module.json (version and download URL) and CHANGELOG.md were
+ *                                          prepared for the release.
  *   node tools/release.mjs prepare <tag>   Write the release's version and download URLs into module.json.
  *   node tools/release.mjs publish <tag>   Register the release with Foundry's package directory. Needs the
  *                                          FOUNDRY_RELEASE_TOKEN environment variable; FOUNDRY_DRY_RUN=true only
@@ -46,18 +47,26 @@ export function hasChangelogSection(changelog, version) {
 }
 
 /**
- * Check that the repository was prepared for a release: module.json's version and a CHANGELOG.md section both match
- * the tag. Every problem found is reported together.
+ * Check that the repository was prepared for a release: module.json's version and download URL, and a CHANGELOG.md
+ * section, all match the tag. The download URL must match the one the release stamps, because Foundry rewrites an
+ * installed module.json (here, the symlinked repository copy) whose metadata differs from a released manifest of the
+ * same version. Every problem found is reported together.
  * @param {string} tag
- * @param {{manifest: object, changelog: string}} repository   The current module.json and CHANGELOG.md.
- * @throws {Error}  If the tag is malformed or the repository doesn't match it.
+ * @param {{manifest: object, changelog: string, repository: string}} release  The current module.json and
+ *   CHANGELOG.md, and the repository ("owner/name") the release is published from.
+ * @throws {Error}  If the tag or repository is malformed, or the files don't match the tag.
  */
-export function checkRelease(tag, { manifest, changelog }) {
+export function checkRelease(tag, { manifest, changelog, repository }) {
   const version = versionFromTag(tag);
+  const { download } = releaseUrls(repository, tag);
   const problems = [];
   if ( manifest?.version !== version ) {
     problems.push(`module.json version is ${manifest?.version} but the tag is ${tag}. Merge a release commit that `
       + `sets "version": "${version}" before publishing.`);
+  }
+  if ( manifest?.download !== download ) {
+    problems.push(`module.json download is ${manifest?.download} but the release's zip is ${download}. Merge a `
+      + "release commit that sets it before publishing.");
   }
   if ( !hasChangelogSection(changelog, version) ) {
     problems.push(`CHANGELOG.md has no "## ${version}" section. Merge a release commit that renames "## Unreleased" `
@@ -90,6 +99,17 @@ export function releaseUrls(repository, tag) {
     download: `${base}/download/${tag}/${ZIP_NAME}`,
     notes: `${base}/tag/${tag}`
   };
+}
+
+/**
+ * Serialize a module.json exactly as Foundry saves an installed package's manifest: two-space JSON with no final
+ * newline. The repository's module.json uses the same form, so when Foundry installs a release into the symlinked
+ * repository copy, or rewrites it after an install, the file's bytes do not change.
+ * @param {object} manifest
+ * @returns {string}
+ */
+export function serializeManifest(manifest) {
+  return JSON.stringify(manifest, null, 2);
 }
 
 /**
@@ -133,12 +153,12 @@ async function main(command, tag) {
   const repository = process.env.GITHUB_REPOSITORY;
   const manifest = JSON.parse(await readFile(MANIFEST_PATH, "utf8"));
   if ( command === "check" ) {
-    checkRelease(tag, { manifest, changelog: await readFile(CHANGELOG_PATH, "utf8") });
+    checkRelease(tag, { manifest, changelog: await readFile(CHANGELOG_PATH, "utf8"), repository });
     console.log(`module.json and CHANGELOG.md are ready for ${tag}`);
     return;
   }
   if ( command === "prepare" ) {
-    await writeFile(MANIFEST_PATH, `${JSON.stringify(prepareManifest(manifest, { repository, tag }), null, 2)}\n`);
+    await writeFile(MANIFEST_PATH, serializeManifest(prepareManifest(manifest, { repository, tag })));
     console.log(`Prepared module.json for ${tag}`);
     return;
   }

@@ -2,12 +2,14 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
-  checkRelease, foundryReleaseRequest, hasChangelogSection, prepareManifest, releaseUrls, versionFromTag, ZIP_NAME
+  checkRelease, foundryReleaseRequest, hasChangelogSection, prepareManifest, releaseUrls, serializeManifest, versionFromTag,
+  ZIP_NAME
 } from "../../tools/release.mjs";
 
 const REPOSITORY = "owner/ahd-renown";
 const TAG = "v1.2.3";
-const MANIFEST = JSON.parse(await readFile(new URL("../../module.json", import.meta.url), "utf8"));
+const MANIFEST_TEXT = await readFile(new URL("../../module.json", import.meta.url), "utf8");
+const MANIFEST = JSON.parse(MANIFEST_TEXT);
 
 describe("release tool", () => {
   it("reads the version from a v1.2.3 tag and rejects other tags", () => {
@@ -47,20 +49,28 @@ describe("release tool", () => {
     assert.throws(() => foundryReleaseRequest({ id: "x" }, { repository: REPOSITORY, tag: TAG }), /compatibility/);
   });
 
+  it("keeps module.json in the form Foundry saves it, which is also the form release zips use", () => {
+    const text = MANIFEST_TEXT.replaceAll("\r\n", "\n");
+    assert.equal(text, serializeManifest(MANIFEST), "module.json must be two-space JSON with no final newline");
+    const prepared = prepareManifest(MANIFEST, { repository: "dineshm72/ahd-renown", tag: `v${MANIFEST.version}` });
+    assert.equal(serializeManifest(prepared), text, "a release of the current version must not change module.json");
+  });
+
   it("matches the repository and release links in module.json", () => {
     assert.equal(MANIFEST.manifest, releaseUrls("dineshm72/ahd-renown", "unused").latestManifest);
     const downloadTag = /\/releases\/download\/(v[^/]+)\//.exec(MANIFEST.download)?.[1];
     assert.ok(downloadTag, `module.json download URL "${MANIFEST.download}" names no release tag`);
-    versionFromTag(downloadTag);
+    assert.equal(versionFromTag(downloadTag), MANIFEST.version,
+      "module.json download URL must name its own version, or Foundry rewrites the symlinked module.json");
     assert.equal(MANIFEST.download, releaseUrls("dineshm72/ahd-renown", downloadTag).download);
   });
 
   describe("release check", () => {
-    const READY_MANIFEST = { version: "1.2.3" };
+    const READY_MANIFEST = { version: "1.2.3", download: `https://github.com/${REPOSITORY}/releases/download/${TAG}/${ZIP_NAME}` };
     const READY_CHANGELOG = "# Changelog\n\n## 1.2.3\n\n- Fixed something\n\n## 1.2.2\n\n- Older fix\n";
 
     it("accepts a matching module.json version and changelog section", () => {
-      assert.doesNotThrow(() => checkRelease(TAG, { manifest: READY_MANIFEST, changelog: READY_CHANGELOG }));
+      assert.doesNotThrow(() => checkRelease(TAG, { manifest: READY_MANIFEST, changelog: READY_CHANGELOG, repository: REPOSITORY }));
     });
 
     it("accepts a changelog heading with a title", () => {
@@ -80,22 +90,34 @@ describe("release tool", () => {
     });
 
     it("reports a module.json version that doesn't match the tag", () => {
-      assert.throws(() => checkRelease(TAG, { manifest: { version: "1.2.2" }, changelog: READY_CHANGELOG }),
+      assert.throws(() => checkRelease(TAG, { manifest: { ...READY_MANIFEST, version: "1.2.2" }, changelog: READY_CHANGELOG, repository: REPOSITORY }),
         /module\.json version is 1\.2\.2 but the tag is v1\.2\.3/);
     });
 
     it("reports a missing changelog section", () => {
       const changelog = "# Changelog\n\n## Unreleased\n\n- Fixed something\n\n## 1.2.2\n";
-      assert.throws(() => checkRelease(TAG, { manifest: READY_MANIFEST, changelog }), /CHANGELOG\.md has no "## 1\.2\.3"/);
+      assert.throws(() => checkRelease(TAG, { manifest: READY_MANIFEST, changelog, repository: REPOSITORY }), /CHANGELOG\.md has no "## 1\.2\.3"/);
+    });
+
+    it("reports a module.json download URL that isn't this release's zip", () => {
+      const manifest = { ...READY_MANIFEST, download: `https://github.com/${REPOSITORY}/releases/download/v1.2.2/${ZIP_NAME}` };
+      assert.throws(() => checkRelease(TAG, { manifest, changelog: READY_CHANGELOG, repository: REPOSITORY }),
+        /module\.json download is .*v1\.2\.2.* but the release's zip is .*v1\.2\.3/);
+    });
+
+    it("rejects a malformed repository", () => {
+      assert.throws(() => checkRelease(TAG, { manifest: READY_MANIFEST, changelog: READY_CHANGELOG, repository: undefined }),
+        /must look like owner\/name/);
     });
 
     it("reports every problem at once", () => {
-      assert.throws(() => checkRelease(TAG, { manifest: { version: "1.2.2" }, changelog: "" }),
-        error => /module\.json version/.test(error.message) && /CHANGELOG\.md has no/.test(error.message));
+      assert.throws(() => checkRelease(TAG, { manifest: { version: "1.2.2" }, changelog: "", repository: REPOSITORY }),
+        error => /module\.json version/.test(error.message) && /module\.json download/.test(error.message)
+          && /CHANGELOG\.md has no/.test(error.message));
     });
 
     it("rejects a malformed tag before checking anything else", () => {
-      assert.throws(() => checkRelease("1.2.3", { manifest: READY_MANIFEST, changelog: READY_CHANGELOG }), /must look like/);
+      assert.throws(() => checkRelease("1.2.3", { manifest: READY_MANIFEST, changelog: READY_CHANGELOG, repository: REPOSITORY }), /must look like/);
     });
   });
 });
