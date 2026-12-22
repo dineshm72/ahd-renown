@@ -1,6 +1,26 @@
 {
   "AHDRENOWN": {
     "Settings": {
+      "Section": {
+        "Setup": "Setup",
+        "Renown": "Renown",
+        "Milestones": "Milestones",
+        "Scheduler": "NPC Scheduler",
+        "QualityOfLife": "Other Quality of Life"
+      },
+      "SetupComplete": "Setup complete",
+      "SetupIncomplete": "Setup needed",
+      "Locked": {
+        "Renown": "Complete Party & Factions setup to enable these settings.",
+        "MilestonesAhdParty": "Enable A House Divided and select a party under Party & Factions to enable these settings.",
+        "MilestonesAhd": "Enable A House Divided to enable these settings.",
+        "MilestonesParty": "Select a party under Party & Factions to enable these settings."
+      },
+      "SchedulerMacro": {
+        "Name": "Scheduler Macro",
+        "Label": "Create / Update Macro",
+        "Hint": "Creates a macro named \"AHD Scheduler\" that opens the NPC scheduler; drag it to the hotbar. Safe to re-run."
+      },
       "Config": {
         "Name": "Party & Factions",
         "Label": "Configure",
@@ -58,16 +78,17 @@
       "Failed": "A House Divided: Renown could not update the index page in Darius' journal. See the console for details."
     },
     "Problem": {
-      "Heading": "A House Divided: Renown is inactive:",
+      "Heading": "Renown and Milestones are off until setup is complete:",
+      "HeadingRenown": "Renown is off until setup is complete:",
       "WrongSystem": "This module requires the dnd5e system, version 6.1 or later.",
       "AhdInactive": "The A House Divided module must be enabled.",
       "RenownDisabled": "The dnd5e Renown rule is disabled. Enable it under Game Settings > Dungeons & Dragons Fifth Edition > Configure Variant Rules > Renown Scores.",
       "NoParty": "No party actor is selected. Choose one under Party & Factions.",
-      "PartyMissing": "The selected party actor no longer exists. Choose another under Party & Factions."
+      "PartyMissing": "The selected party actor no longer exists. Choose another under Party & Factions.",
+      "FactionsMissing": "Some Faction actors are missing. Create them under Party & Factions."
     },
     "Config": {
       "Title": "A House Divided: Renown",
-      "Save": "Save",
       "Check": {
         "Ahd": "A House Divided is enabled",
         "Renown": "dnd5e Renown rule is enabled",
@@ -75,11 +96,17 @@
         "Factions": "Faction actors created"
       },
       "FactionsHint": "Use Create / Update Faction Actors below.",
+      "CreateGroupLink": "Create one for your party",
+      "PartyHint": {
+        "NoGroups": "No Group actors exist yet. {link}, then select it below.",
+        "None": "Select the party's Group actor below.",
+        "Missing": "The selected party actor no longer exists. Choose another below."
+      },
       "Party": {
         "Label": "Party Actor",
         "None": "None",
         "Hint": "The Group actor that receives Renown items. Changing it offers to move existing renown to the new party.",
-        "NoGroups": "No Group actors exist in this world. Create one for your party first."
+        "NoGroups": "No Group actors exist in this world. {link} first."
       },
       "Factions": {
         "Label": "Faction Actors",
@@ -92,11 +119,6 @@
         "Milestones": "{count} manually marked milestone(s) will move with them.",
         "Move": "Move to New Party",
         "Leave": "Leave on Old Party"
-      },
-      "Scheduler": {
-        "Label": "NPC Scheduler",
-        "Button": "Create / Update Scheduler Macro",
-        "Hint": "Creates a macro named \"AHD Scheduler\" that opens the NPC scheduler; drag it to the hotbar. Safe to re-run."
       }
     },
     "Setup": {

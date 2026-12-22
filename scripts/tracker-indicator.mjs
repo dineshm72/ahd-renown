@@ -2,7 +2,7 @@ import { AHD_MODULE_ID, AHD_REPUTATION_SETTING, CSS } from "./constants.mjs";
 import { FACTIONS_BY_KEY } from "./data/factions.mjs";
 import { compareApprovalToRenown } from "./logic/approval-sync.mjs";
 import { getRenownTotals } from "./renown-service.mjs";
-import { getParty, isOperational } from "./status.mjs";
+import { getParty, isRenownOperational } from "./status.mjs";
 
 /**
  * Add each NPC's party renown, its tier, and a mismatch warning to AHD's Approval Tracker.
@@ -10,7 +10,7 @@ import { getParty, isOperational } from "./status.mjs";
  * @param {HTMLElement} html
  */
 export function onRenderApprovalTracker(app, html) {
-  if ( !isOperational() ) return;
+  if ( !isRenownOperational() ) return;
   const stored = game.settings.get(AHD_MODULE_ID, AHD_REPUTATION_SETTING) ?? {};
   const totals = getRenownTotals(getParty());
   for ( const section of html.querySelectorAll("section.reputation[data-npc]") ) {

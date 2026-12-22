@@ -47,16 +47,24 @@ function findLegacyFactionActor(definition) {
 /* -------------------------------------------- */
 
 /**
- * Count how many of the expected Faction actors exist in the world.
+ * Count how many of the expected Faction actors exist in the world. Reads the world's actors once, since the module's
+ * status checks call this on every journal and sheet render.
  * @returns {{present: number, expected: number}}
  */
 export function countFactionActors() {
+  const managed = new Set();
+  for ( const actor of game.actors ) {
+    if ( actor.type !== "faction" ) continue;
+    const key = actor.getFlag(MODULE_ID, FLAGS.factionKey);
+    const realm = actor.getFlag(MODULE_ID, FLAGS.realm);
+    if ( key && realm ) managed.add(`${key}.${realm}`);
+  }
   let present = 0;
   let expected = 0;
   for ( const definition of FACTIONS ) {
     for ( const realm of definition.realms ) {
       expected++;
-      if ( findFactionActor(definition, realm) ) present++;
+      if ( managed.has(`${definition.key}.${realm}`) ) present++;
     }
   }
   return { present, expected };

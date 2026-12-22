@@ -7,7 +7,7 @@ import { variantLabel } from "./logic/entry-index.mjs";
 import {
   applyEntry, entryIndex, formatRequirements, getAppliedItems, getBlockingEntry, getUnmetRequirements, removeEntry
 } from "./renown-service.mjs";
-import { getParty, isOperational } from "./status.mjs";
+import { getParty, isRenownOperational } from "./status.mjs";
 
 /**
  * Read the approval deltas from one of AHD's rendered approval buttons.
@@ -30,7 +30,7 @@ function readMarkerApproval(marker) {
  * @returns {boolean}
  */
 function shouldInject() {
-  return isOperational() && game.settings.get(MODULE_ID, SETTINGS.injectButtons);
+  return isRenownOperational() && game.settings.get(MODULE_ID, SETTINGS.injectButtons);
 }
 
 /* -------------------------------------------- */
@@ -420,7 +420,7 @@ async function onClickApply(event) {
   const button = event.currentTarget;
   const entry = entryIndex.get(button.closest(`.${CSS.controls}`)?.dataset.entryId);
   const party = getParty();
-  if ( !entry || !party || !isOperational() ) return;
+  if ( !entry || !party || !isRenownOperational() ) return;
   try {
     const isApplied = !entry.repeatable && button.classList.contains(CSS.applied);
     if ( isApplied ) await removeEntry(entry, { party });
@@ -443,7 +443,7 @@ async function onClickUndo(event) {
   event.stopPropagation();
   const entry = entryIndex.get(event.currentTarget.closest(`.${CSS.controls}`)?.dataset.entryId);
   const party = getParty();
-  if ( !entry || !party || !isOperational() ) return;
+  if ( !entry || !party || !isRenownOperational() ) return;
   try {
     await removeEntry(entry, { party });
   } catch(error) {

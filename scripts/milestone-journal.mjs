@@ -6,7 +6,7 @@ import {
   getMilestoneProgress, getMilestoneState, milestoneIndex, setMilestoneMarked
 } from "./milestone-service.mjs";
 import { entryIndex } from "./renown-service.mjs";
-import { getParty, isOperational } from "./status.mjs";
+import { getParty, isMilestoneOperational } from "./status.mjs";
 
 /** Number of the first item of an ordered list without a `start` attribute. */
 const DEFAULT_LIST_START = 1;
@@ -16,7 +16,7 @@ const DEFAULT_LIST_START = 1;
  * @returns {boolean}
  */
 function shouldTrack() {
-  return isOperational() && game.settings.get(MODULE_ID, SETTINGS.milestoneTracking);
+  return isMilestoneOperational() && game.settings.get(MODULE_ID, SETTINGS.milestoneTracking);
 }
 
 /* -------------------------------------------- */
@@ -310,7 +310,7 @@ async function onClickMilestone(event) {
   event.stopPropagation();
   const milestone = milestoneIndex.get(event.currentTarget.closest(`.${CSS.milestoneControls}`)?.dataset.milestoneId);
   const party = getParty();
-  if ( !milestone || !party || !isOperational() ) return;
+  if ( !milestone || !party || !isMilestoneOperational() ) return;
   const marked = getMilestoneState(party).manualIds.has(milestone.id);
   try {
     await setMilestoneMarked(milestone, !marked, { party });

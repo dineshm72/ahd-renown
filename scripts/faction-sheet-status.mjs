@@ -4,7 +4,7 @@ import {
   entryIndex, formatRequirements, getAppliedItems, getBlockingEntry, getUnmetRequirements
 } from "./renown-service.mjs";
 import { getExclusiveOutlineMode } from "./settings.mjs";
-import { getParty, isOperational } from "./status.mjs";
+import { getParty, isRenownOperational } from "./status.mjs";
 
 /**
  * Mark each outcome listed in a managed Faction actor's description as applied (green check) or no longer possible
@@ -41,7 +41,7 @@ function decorateEntryList(root) {
     item.querySelectorAll(`.${CSS.entryStatus}, .${CSS.entryCount}`).forEach(element => element.remove());
     item.classList.remove(CSS.entryMarked);
   }
-  if ( !isOperational() ) return;
+  if ( !isRenownOperational() ) return;
   const applied = getAppliedItems(getParty());
   for ( const item of items ) {
     const entry = entryIndex.get(item.getAttribute(ENTRY_ATTRIBUTE));

@@ -293,6 +293,58 @@ li[data-ahd-renown-entry] .ahd-renown-entry-count {
   margin: 0.125rem 0 0 1.5rem;
 }
 
+/* Hint links that open the Actors sidebar tab. */
+.ahd-renown-config .hint a[data-action] {
+  color: var(--color-text-hyperlink);
+  text-decoration: underline;
+}
+
+/* Buttons fill the field column, matching the width of the party dropdown. */
+.ahd-renown-config .form-fields > button {
+  flex: 1;
+}
+
+/* Setup status on the Party & Factions menu in Game Settings, and its tooltip. */
+.ahd-renown-setup-status {
+  margin-inline-start: 0.25em;
+}
+
+.ahd-renown-setup-status.ok,
+.ahd-renown-setup-status-list .ok i {
+  color: #2e9e4f;
+}
+
+.ahd-renown-setup-status.problem,
+.ahd-renown-setup-status-list .problem i {
+  color: #c4242f;
+}
+
+.ahd-renown-setup-status-list {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  text-align: start;
+}
+
+/* Settings sections locked until setup is complete. */
+.ahd-renown-settings-section:disabled .form-group {
+  opacity: 0.5;
+}
+
+/* Note in a locked section, styled like the setup warning at the top of the tab. */
+.ahd-renown-settings-locked {
+  margin: 0 0 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #c4242f;
+  border-radius: 4px;
+  background: rgba(196, 36, 47, 0.12);
+  font-weight: bold;
+}
+
+.ahd-renown-settings-locked i {
+  color: #c4242f;
+}
+
 /* Warning shown in the module's tab of Game Settings. */
 .ahd-renown-settings-warning {
   margin-bottom: 0.5rem;
