@@ -4,7 +4,7 @@
         <li class="{{#if ok}}ok{{else}}problem{{/if}}">
             <i class="fa-solid {{#if ok}}fa-circle-check{{else}}fa-circle-xmark{{/if}}" inert></i>
             <span>{{localize label}}{{#if count}} ({{count}}){{/if}}</span>
-            {{#unless ok}}<p class="hint">{{localize hint}}</p>{{/unless}}
+            {{#unless ok}}<p class="hint">{{{hintHTML}}}</p>{{/unless}}
         </li>
         {{/each}}
     </ul>
@@ -19,9 +19,7 @@
                 {{/each}}
             </select>
         </div>
-        <p class="hint">
-            {{#if hasGroups}}{{localize "AHDRENOWN.Config.Party.Hint"}}{{else}}{{localize "AHDRENOWN.Config.Party.NoGroups"}}{{/if}}
-        </p>
+        <p class="hint">{{{partyHintHTML}}}</p>
     </div>
 
     <div class="form-group">
@@ -33,16 +31,5 @@
             </button>
         </div>
         <p class="hint">{{localize "AHDRENOWN.Config.Factions.Hint"}}</p>
-    </div>
-
-    <div class="form-group">
-        <label>{{localize "AHDRENOWN.Config.Scheduler.Label"}}</label>
-        <div class="form-fields">
-            <button type="button" data-action="createSchedulerMacro" {{#unless canCreateSchedulerMacro}}disabled{{/unless}}>
-                <i class="fa-solid fa-clock" inert></i>
-                <span>{{localize "AHDRENOWN.Config.Scheduler.Button"}}</span>
-            </button>
-        </div>
-        <p class="hint">{{localize "AHDRENOWN.Config.Scheduler.Hint"}}</p>
     </div>
 </section>

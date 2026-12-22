@@ -1,14 +1,16 @@
 import { AHD_MODULE_ID, DND5E_MINIMUM_VERSION, MODULE_ID, SETTINGS } from "./constants.mjs";
+import { countFactionActors } from "./faction-setup.mjs";
 
 /**
- * Reasons the module cannot currently operate, as localization keys.
+ * Reasons the Renown and Milestones features cannot currently operate, as localization keys.
  */
 export const PROBLEMS = Object.freeze({
   wrongSystem: "AHDRENOWN.Problem.WrongSystem",
   ahdInactive: "AHDRENOWN.Problem.AhdInactive",
   renownDisabled: "AHDRENOWN.Problem.RenownDisabled",
   noParty: "AHDRENOWN.Problem.NoParty",
-  partyMissing: "AHDRENOWN.Problem.PartyMissing"
+  partyMissing: "AHDRENOWN.Problem.PartyMissing",
+  factionsMissing: "AHDRENOWN.Problem.FactionsMissing"
 });
 
 /**
@@ -49,25 +51,47 @@ export function getParty() {
 }
 
 /**
- * Evaluate everything the module needs before it can do anything.
- * @returns {{ready: boolean, problems: string[], party: Actor|null}}
+ * What the Milestones feature is missing: AHD's journals and a party to hold its marks. Renown items only automate
+ * some milestones, so Milestones do not need the Renown rule or the Faction actors.
+ * @returns {string[]}  Localization keys from PROBLEMS.
  */
-export function getStatus() {
+function getMilestoneProblems() {
   const problems = [];
   if ( !isSupportedSystem() ) problems.push(PROBLEMS.wrongSystem);
   if ( !isAhdActive() ) problems.push(PROBLEMS.ahdInactive);
-  if ( isSupportedSystem() && !isRenownEnabled() ) problems.push(PROBLEMS.renownDisabled);
   const partyId = game.settings.get(MODULE_ID, SETTINGS.partyActorId);
-  const party = getParty();
   if ( !partyId ) problems.push(PROBLEMS.noParty);
-  else if ( !party ) problems.push(PROBLEMS.partyMissing);
-  return { ready: problems.length === 0, problems, party };
+  else if ( !getParty() ) problems.push(PROBLEMS.partyMissing);
+  return problems;
 }
 
 /**
- * Whether the module is fully operational for the current user.
+ * Evaluate what the Renown and Milestones features need before they can do anything. Renown needs everything;
+ * Milestones need only what getMilestoneProblems lists. The NPC scheduler and Darius' journal index depend on neither.
+ * @returns {{ready: boolean, milestonesReady: boolean, problems: string[], party: Actor|null}}
+ *   `ready` is whether Renown can operate; `problems` lists everything missing, as localization keys.
+ */
+export function getStatus() {
+  const milestoneProblems = getMilestoneProblems();
+  const problems = [...milestoneProblems];
+  if ( isSupportedSystem() && !isRenownEnabled() ) problems.push(PROBLEMS.renownDisabled);
+  const factions = countFactionActors();
+  if ( factions.present !== factions.expected ) problems.push(PROBLEMS.factionsMissing);
+  return { ready: problems.length === 0, milestonesReady: milestoneProblems.length === 0, problems, party: getParty() };
+}
+
+/**
+ * Whether the Renown feature is fully operational for the current user.
  * @returns {boolean}
  */
-export function isOperational() {
+export function isRenownOperational() {
   return game.user.isGM && getStatus().ready;
+}
+
+/**
+ * Whether the Milestones feature is fully operational for the current user.
+ * @returns {boolean}
+ */
+export function isMilestoneOperational() {
+  return game.user.isGM && (getMilestoneProblems().length === 0);
 }

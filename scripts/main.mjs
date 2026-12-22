@@ -26,6 +26,9 @@ const RENOWN_SETTING_KEY = "dnd5e.renownScore";
 /** Application id of core's Game Settings window. */
 const SETTINGS_CONFIG_APP_ID = "settings-config";
 
+/** Milliseconds to wait after the last Faction actor change before rebuilding. */
+const FACTION_REBUILD_DELAY_MS = 100;
+
 Hooks.once("init", () => {
   registerSettings();
   registerQuenchTests();
@@ -113,8 +116,21 @@ for ( const hook of ["createItem", "updateItem", "deleteItem"] ) {
   });
 }
 
+/**
+ * Whether an actor is one of the Faction actors this module manages, which count toward setup.
+ * @param {Actor} actor
+ * @returns {boolean}
+ */
+function isManagedFactionActor(actor) {
+  return (actor.type === "faction") && !!actor.getFlag(MODULE_ID, FLAGS.factionKey);
+}
+
+/** Rebuild once after faction setup creates or updates many Faction actors in a row. */
+const rebuildAfterFactionChanges = foundry.utils.debounce(() => Hooks.callAll(REBUILD_HOOK), FACTION_REBUILD_DELAY_MS);
+
 for ( const hook of ["createActor", "deleteActor"] ) {
   Hooks.on(hook, actor => {
+    if ( isManagedFactionActor(actor) ) rebuildAfterFactionChanges();
     if ( actor.type !== "group" ) return;
     Hooks.callAll(REBUILD_HOOK);
     if ( hook === "createActor" ) autoDetectParty();
@@ -122,6 +138,9 @@ for ( const hook of ["createActor", "deleteActor"] ) {
 }
 
 Hooks.on("updateActor", (actor, changes) => {
+  if ( isManagedFactionActor(actor) && foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`) ) {
+    rebuildAfterFactionChanges();
+  }
   if ( (actor.type === "group") && ("name" in changes) ) autoDetectParty();
   const milestonesChanged = foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.${FLAGS.milestones}`);
   if ( milestonesChanged && (actor === getParty()) ) Hooks.callAll(STATE_CHANGED_HOOK);
@@ -146,7 +165,7 @@ Hooks.on(REBUILD_HOOK, () => {
   rerenderApprovalTracker();
   const config = foundry.applications.instances.get(`${MODULE_ID}-config`);
   if ( config?.rendered ) config.render();
-  // Refresh only the warning, so unsaved changes in the Game Settings window are not discarded by a re-render.
+  // Refresh only the setup state, so unsaved changes in the Game Settings window are not discarded by a re-render.
   const settingsConfig = foundry.applications.instances.get(SETTINGS_CONFIG_APP_ID);
   if ( settingsConfig?.rendered ) onRenderSettingsConfig(settingsConfig, settingsConfig.element);
 });

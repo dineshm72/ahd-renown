@@ -4,6 +4,7 @@
 
 - Added an NPC scheduler macro that moves the household's NPCs and monsters to their described Routine locations for the current or chosen time of day, randomizing where appropriate (adapted from the community Discord macro dreamed up by Scyrizu, fixed up by Una, and further expanded by Acceptance)
 - Added an index page to Darius' appendix journal showing where each of its pages is found
+- Revamped the settings dialog
 
 ## 0.2.0 - Add Milestone tracking
 

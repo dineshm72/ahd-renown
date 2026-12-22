@@ -18,8 +18,12 @@ developer said a big AHD feature update is likely only every 1–2 years, so thi
 
 - Foundry VTT v14+, dnd5e 6.1+ (Renown does not exist earlier), AHD module active.
 - The dnd5e `renownScore` world setting (Game Settings > Dungeons & Dragons Fifth Edition > Configure Variant Rules >
-  Renown Scores) must be on. Without it, or without
-  a selected party actor, the module does nothing except show warnings in its settings tab and config menu.
+  Renown Scores) must be on. Each feature has its own requirements (`status.mjs`), and until they are met it does
+  nothing and its settings section is locked; the settings tab and config menu show what is missing:
+  - Renown (`isRenownOperational`): AHD, the Renown rule, a selected party actor, and all of the module's Faction actors.
+  - Milestones (`isMilestoneOperational`): AHD and a selected party actor only. Renown items just automate some
+    milestones; without them every milestone can still be marked by hand.
+  - The NPC scheduler and Darius' journal index need only AHD.
 
 ## How AHD approval works (v5.0.2)
 
@@ -88,7 +92,8 @@ scripts/
   main.mjs              Hook wiring and public API (game.modules.get("ahd-renown").api)
   constants.mjs         Ids, setting keys, flags, CSS classes
   status.mjs            Environment checks (system, AHD, renown setting, party)
-  settings.mjs          Settings, auto-detect "Party", Game Settings warning
+  settings.mjs          Settings, auto-detect "Party", Game Settings sections (setup status icon; Renown and Milestones
+                        locked until setup is complete), scheduler macro button and warning
   config-app.mjs        Party & Factions menu (ApplicationV2); party change move/leave dialog
   faction-setup.mjs     Idempotent Faction actor + folder creation
   renown-service.mjs    Apply/remove entries, approval adjustment, move between parties
@@ -160,7 +165,7 @@ tools/                  Developer tools, not part of releases: diff-approvals.mj
 
 - A script that randomizes and implements the daily routines and placement of Appendix NPCs and various scene monsters.
 - Ported and improved from existing "AHD Scheduler" community macros from the Foundry AHD channel in discord. 
-- Opened with `api.schedule()`; the config menu's button creates a world macro (flag `flags.ahd-renown.schedulerMacro`) whose
+- Opened with `api.schedule()`; a button in the module's settings tab (added at render, not a registered menu) creates a world macro (flag `flags.ahd-renown.schedulerMacro`) whose
   command only calls that, and re-running it restores the command. No compendium and no setting: it is opt-in by use.
 - `logic/scheduler.mjs#planSchedule` is pure and returns scene/level *names*; `scheduler.mjs` resolves them to
   documents. Random choices go through `createRoller`, keyed and saved per day/period/story, so "Preview Saved Plan"

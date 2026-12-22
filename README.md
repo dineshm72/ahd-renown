@@ -28,7 +28,7 @@ This module was created using AI technologies for much of the code and logic, bu
 
 ![Settings config](docs/images/settings%20setup%20config.png)
 
-Until all requirements are met and a party is selected, the module does nothing and lists what is missing in its settings tab.
+Until all requirements are met, a party is selected and the Faction actors are created, the Renown features stay off and their settings are locked, and the module's settings tab lists what is missing. Milestones only need a party selected, since they can all be marked by hand.
 ![Settings with error](docs/images/settings.png)
 
 ## Renown
